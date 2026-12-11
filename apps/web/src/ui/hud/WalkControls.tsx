@@ -1,8 +1,28 @@
 import { useState } from 'react'
 import type { PointerEvent } from 'react'
+import type { Action, SceneId } from '../../world/interactions/districtScenes'
 import { queueJump, setTouchInput, setTouchStance } from '../../world/player/walkInput'
 
-export function WalkControls() {
+const ROOM_OPEN_LABELS: Record<Exclude<SceneId, 'campus'>, string> = {
+  learn: 'Open Lesson',
+  practice: 'Open Lab',
+  teach: 'Open Studio',
+  compete: 'Open Arena',
+}
+
+export function WalkControls({
+  scene = 'campus',
+  seated = false,
+  action,
+  onInteract,
+  onOpenActivity,
+}: {
+  scene?: SceneId
+  seated?: boolean
+  action?: Action | undefined
+  onInteract?: () => void
+  onOpenActivity?: () => void
+}) {
   const [offset, setOffset] = useState([0, 0])
   function update(event: PointerEvent<HTMLDivElement>) {
     const bounds = event.currentTarget.getBoundingClientRect()
@@ -24,10 +44,34 @@ export function WalkControls() {
       </div>
       <div className="touch-actions">
         <button type="button" onClick={queueJump}>Jump</button>
-        {(['sprint', 'crouch'] as const).map((kind) => <button key={kind} type="button"
-          onPointerDown={(event) => { event.currentTarget.setPointerCapture(event.pointerId); setTouchStance(kind, true) }}
-          onPointerUp={() => setTouchStance(kind, false)} onLostPointerCapture={() => setTouchStance(kind, false)}
-          onPointerCancel={() => setTouchStance(kind, false)}>{kind === 'sprint' ? 'Sprint' : 'Crouch'}</button>)}
+        {scene === 'campus' ? (
+          (['sprint', 'crouch'] as const).map((kind) => (
+            <button
+              key={kind}
+              type="button"
+              onPointerDown={(event) => { event.currentTarget.setPointerCapture(event.pointerId); setTouchStance(kind, true) }}
+              onPointerUp={() => setTouchStance(kind, false)}
+              onLostPointerCapture={() => setTouchStance(kind, false)}
+              onPointerCancel={() => setTouchStance(kind, false)}
+            >
+              {kind === 'sprint' ? 'Sprint' : 'Crouch'}
+            </button>
+          ))
+        ) : (
+          <>
+            <button
+              type="button"
+              disabled={!seated && !action}
+              onClick={onInteract}
+              title={seated ? 'Stand up (E)' : action ? `${action.label} (E)` : 'Walk near a desk or station'}
+            >
+              {seated ? 'Stand' : action?.id === 'sit' ? 'Sit' : action ? 'Use' : 'Sit'}
+            </button>
+            <button type="button" onClick={onOpenActivity}>
+              {ROOM_OPEN_LABELS[scene]}
+            </button>
+          </>
+        )}
       </div>
     </div>
   )

@@ -236,17 +236,38 @@ export function ClassroomArchitecture({ variant = 'learn' }: { variant?: RoomBoa
           <planeGeometry args={[3.5, 26]} />
           <meshStandardMaterial color="#d4cab8" roughness={0.85} />
         </mesh>
-        {/* Stylized campus trees outside window */}
+        {/* Sculpted evergreen & broadleaf campus trees outside window */}
         {[-7, -1.5, 4, 8.5].map((tz, i) => (
-          <group key={`ext-tree-${tz}`} position={[-1.2 - (i % 2) * 1.4, 0, tz]}>
-            <mesh position={[0, 1.4, 0]}>
-              <cylinderGeometry args={[0.16, 0.22, 2.8, 8]} />
-              <meshStandardMaterial color="#5d4634" roughness={0.9} />
+          <group key={`ext-tree-${tz}`} position={[-1.2 - (i % 2) * 1.4, 0, tz]} rotation-y={i * 1.1}>
+            <mesh position={[0, 1.5, 0]}>
+              <cylinderGeometry args={[0.1, 0.24, 3.0, 8]} />
+              <meshStandardMaterial color="#543c2c" roughness={0.92} />
             </mesh>
-            <mesh position={[0, 3.2, 0]}>
-              <dodecahedronGeometry args={[1.35, 1]} />
-              <meshStandardMaterial color={i % 2 === 0 ? '#5c8258' : '#6c9164'} roughness={0.88} />
-            </mesh>
+            {i % 2 === 0 ? (
+              <>
+                {[0, 1, 2, 3].map((t) => (
+                  <mesh key={t} position={[0, 1.55 + t * 0.65, 0]} rotation-y={t * 0.9}>
+                    <coneGeometry args={[1.35 - t * 0.24, 1.15, 9]} />
+                    <meshStandardMaterial color={t % 2 === 0 ? '#24523d' : '#2e634a'} roughness={0.82} />
+                  </mesh>
+                ))}
+              </>
+            ) : (
+              <>
+                <mesh position={[0, 3.1, 0]}>
+                  <dodecahedronGeometry args={[1.1, 1]} />
+                  <meshStandardMaterial color="#427549" roughness={0.84} />
+                </mesh>
+                <mesh position={[-0.65, 2.75, 0.45]}>
+                  <dodecahedronGeometry args={[0.78, 1]} />
+                  <meshStandardMaterial color="#36663e" roughness={0.84} />
+                </mesh>
+                <mesh position={[0.62, 2.8, -0.4]}>
+                  <dodecahedronGeometry args={[0.82, 1]} />
+                  <meshStandardMaterial color="#4e8253" roughness={0.84} />
+                </mesh>
+              </>
+            )}
           </group>
         ))}
       </group>

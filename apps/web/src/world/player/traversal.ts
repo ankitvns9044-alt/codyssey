@@ -19,6 +19,8 @@ export function walkableHeight(x: number, z: number): number | undefined {
   if (trees.some(([tx, tz, height]) => Math.hypot(x - tx, z - tz) < clearance + height * 0.07)) return
   if (smallObstacles
     .some(([px, , pz]) => Math.hypot(x - px, z - pz) < clearance + 0.2)) return
+  // Knowledge Plaza artificial waterfall fountain at [0, -7.2]
+  if (Math.abs(x) < 1.95 + clearance && Math.abs(z - (-7.1)) < 0.95 + clearance) return
   if (plazaBenches.some(({ at: [px, , pz], rotationY }) => {
     const dx = x - px
     const dz = z - pz

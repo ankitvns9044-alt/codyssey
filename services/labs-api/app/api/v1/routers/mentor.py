@@ -3,7 +3,7 @@ from __future__ import annotations
 
 from typing import Any, Dict
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, File, HTTPException, UploadFile
 from fastapi.responses import Response
 from pydantic import BaseModel, Field
 
@@ -176,3 +176,23 @@ async def speak_mentor_reply(
         return Response(content=audio_bytes, media_type=media_type)
     except Exception as exc:
         raise HTTPException(status_code=503, detail=f"TTS unavailable: {exc}") from exc
+
+
+@router.post("/transcribe")
+async def transcribe_mentor_voice(
+    audio: UploadFile = File(...),
+    current_user: Dict[str, Any] = Depends(get_current_user_optional),
+):
+    _ = current_user
+    audio_bytes = await audio.read()
+    try:
+        result = await sarvam_service.transcribe_audio(
+            audio_bytes,
+            filename=audio.filename or "voice.webm",
+            content_type=audio.content_type or "audio/webm",
+        )
+        return result
+    except HTTPException:
+        raise
+    except Exception as exc:
+        raise HTTPException(status_code=503, detail=f"STT unavailable: {exc}") from exc

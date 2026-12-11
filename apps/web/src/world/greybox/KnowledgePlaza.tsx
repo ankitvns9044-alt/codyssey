@@ -2,6 +2,7 @@ import { AssetModel } from '../assets/AssetModel'
 import { campus } from '../config/campus'
 import type { TextureQuality } from '../config/graphics'
 import { plazaBenches, plazaSignposts } from '../config/landscape'
+import { ParkWaterfall } from '../terrain/ParkWaterfall'
 import { Block, Disc, blockout } from './forms'
 import { Signpost, WayfindingLabel } from './Markers'
 
@@ -33,9 +34,9 @@ export function KnowledgePlaza({ textureQuality }: { textureQuality: TextureQual
             loading={<CrystalGreybox />} missing={<CrystalGreybox />} />
         </group>
       </group>
-      <WayfindingLabel at={[0, 7, 0]} name="Knowledge Core" accent="#82d5c3" />
-      {plazaSignposts.map(({ at, accent, rotationY }) => (
-        <Signpost key={accent} at={[at[0], rise, at[2]]} accent={accent} rotationY={rotationY} />
+      <WayfindingLabel at={[0, 6.2, 0]} name="Knowledge Core" accent="#82d5c3" width={5.6} />
+      {plazaSignposts.map(({ at, accent, rotationY, label, subLabel }) => (
+        <Signpost key={accent} at={[at[0], rise, at[2]]} accent={accent} rotationY={rotationY} label={label} subLabel={subLabel} />
       ))}
       {plazaBenches.map(({ at, rotationY }) => (
         <group key={rotationY} position={[...at]} rotation-y={rotationY}>
@@ -44,7 +45,8 @@ export function KnowledgePlaza({ textureQuality }: { textureQuality: TextureQual
           <Block size={[0.22, 0.5, 0.6]} at={[1.08, 0.25, 0]} color={blockout.stoneEdge} />
         </group>
       ))}
-      <WayfindingLabel at={[campus.spawn.mentor[0], 2.0, campus.spawn.mentor[2]]} name="Astra · AI Mentor" accent="#38bdf8" width={6} />
+      <WayfindingLabel at={[campus.spawn.mentor[0], 2.38, campus.spawn.mentor[2]]} name="Astra · AI Mentor" accent="#38bdf8" width={2.1} />
+      <ParkWaterfall at={[0, rise, -7.2]} />
     </group>
   )
 }

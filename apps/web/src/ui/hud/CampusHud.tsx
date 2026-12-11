@@ -10,6 +10,7 @@ import type { AchievementItem, DashboardResponse } from '../../features/edu/type
 export function CampusHud() {
   const graphics = useCampusStore((state) => state.graphicsPreset)
   const setGraphics = useCampusStore((state) => state.setGraphicsPreset)
+  const mapScene = useCampusStore((state) => state.mapPlayer?.scene ?? 'campus')
   const [walletOpen, setWalletOpen] = useState(false)
   const [dashboard, setDashboard] = useState<DashboardResponse | null>(null)
   const [achievements, setAchievements] = useState<AchievementItem[]>([])
@@ -39,6 +40,26 @@ export function CampusHud() {
   }, [walletOpen])
 
   const unlocked = achievements.filter((a) => a.unlocked)
+
+  if (mapScene !== 'campus') {
+    return (
+      <button
+        type="button"
+        onClick={() => navigateCampusUrl('/campus')}
+        style={{
+          position: 'absolute',
+          top: '0.7rem',
+          left: '0.7rem',
+          zIndex: 3,
+          background: 'rgba(23, 39, 36, 0.84)',
+          backdropFilter: 'blur(8px)',
+        }}
+      >
+        <ArrowLeft size={15} style={{ verticalAlign: 'middle', marginRight: 4 }} />
+        Back to Campus
+      </button>
+    )
+  }
 
   return (
     <header className="campus-header">

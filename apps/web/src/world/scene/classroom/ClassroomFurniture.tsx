@@ -173,6 +173,13 @@ export function BookshelfUnit({ position, rotationY = 0 }: { position: [number, 
   )
 }
 
+const TEACH_STUDENTS = [
+  { position: [5.2 - 1.05, 0.08, -3 + 0.4] as const, shirtColor: '#b398d8', hairColor: '#2b2433' },
+  { position: [-5.2 - 1.05, 0.08, -3 + 0.4] as const, shirtColor: '#4a8286', hairColor: '#23262c' },
+  { position: [-5.2 + 1.05, 0.08, 0.4] as const, shirtColor: '#6f8769', hairColor: '#3b2b23' },
+  { position: [5.2 + 1.05, 0.08, 3 + 0.4] as const, shirtColor: '#8c6d56', hairColor: '#1e2024' },
+] as const
+
 export function ClassroomFurniture({ boardVariant = 'learn', seatColor = palette.mutedTeal, showStudents = true, showInstructorDesk = true }: {
   boardVariant?: RoomBoardVariant
   seatColor?: string
@@ -370,17 +377,14 @@ export function ClassroomFurniture({ boardVariant = 'learn', seatColor = palette
         <SeatedStudent position={[5.2, 0.08, 0.4]} shirtColor="#7e6aa8" hairColor="#3b2b23" />
         <SeatedStudent position={[-5.2 + 1.05, 0.08, 3 + 0.4]} shirtColor="#c27a52" hairColor="#1e2024" />
       </>}
-      {boardVariant === 'teach' && <>
-        {/* 3 dummy 3D classmates */}
-        <SeatedStudent position={[-5.2 - 1.05, 0.08, -3 + 0.4]} shirtColor="#4a8286" hairColor="#23262c" />
-        <SeatedStudent position={[-5.2 + 1.05, 0.08, 0.4]} shirtColor="#6f8769" hairColor="#3b2b23" />
-        <SeatedStudent position={[5.2 + 1.05, 0.08, 3 + 0.4]} shirtColor="#8c6d56" hairColor="#1e2024" />
-        {/* 1 AI Student (Sora) with comic-style speech cloud */}
-        <group position={[5.2 - 1.05, 0.08, -3 + 0.4]}>
-          <SeatedStudent position={[0, 0, 0]} shirtColor="#b398d8" hairColor="#2b2433" />
-          <SpeechCloud position={[0, 2.08, 0]} text={soraSpeech.text} speaking={soraSpeech.speaking} />
+      {boardVariant === 'teach' && TEACH_STUDENTS.map((student, idx) => (
+        <group key={idx} position={[...student.position]}>
+          <SeatedStudent position={[0, 0, 0]} shirtColor={student.shirtColor} hairColor={student.hairColor} />
+          {soraSpeech.active && idx === soraSpeech.studentIndex % TEACH_STUDENTS.length && (
+            <SpeechCloud position={[0, 2.08, 0]} text={soraSpeech.text} speaking={soraSpeech.speaking} />
+          )}
         </group>
-      </>}
+      ))}
 
       {/* BOOKSHELVES & STORAGE CABINETS */}
       <BookshelfUnit position={[-6.7, 0.08, -10.45]} />

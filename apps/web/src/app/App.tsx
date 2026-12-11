@@ -1,11 +1,12 @@
 import { lazy, Suspense, useCallback, useEffect, useEffectEvent, useRef, useState } from 'react'
+import { Volume2, VolumeX } from 'lucide-react'
 import { useCampusStore } from '../state/useCampusStore'
 import { CampusHud } from '../ui/hud/CampusHud'
 import { CampusMinimap } from '../ui/minimap/CampusMinimap'
 import { WalkControls } from '../ui/hud/WalkControls'
 import { ActivityDialog } from '../ui/hud/ActivityDialog'
 import { campus } from '../world/config/campus'
-import { objectives, roomExit, roomStation, rooms } from '../world/interactions/districtScenes'
+import { objectives } from '../world/interactions/districtScenes'
 import { useCampusGame } from '../world/interactions/useCampusGame'
 import { graphicsPresets, isMotionReduced } from '../world/config/graphics'
 import { useReducedMotion } from '../world/config/useReducedMotion'
@@ -14,7 +15,10 @@ import { GameplaySettings } from '../ui/hud/GameplaySettings'
 import { defaultLook, readLook, requestViewLock, saveLook, unlockView, type LookSettings } from '../world/player/lookInput'
 import { isDashboardRoute, isLandingRoute } from '../features/edu/campusRouter'
 import { ReverseClassroomInWorldBar } from '../features/edu/components/ReverseClassroomInWorldBar'
+import { speakWithSarvam, stopMentorSpeech } from '../features/edu/services/mentorSpeech'
 import { BoardEditorModal } from '../world/scene/classroom/BoardEditorModal'
+
+const MENTOR_GREETING = 'Hi! Ready to explore? Come talk with me.'
 
 const WorldViewport = lazy(() => import('../world/scene/WorldViewport'))
 const StudentDashboard = lazy(() => import('../features/edu/components/StudentDashboard'))
@@ -45,6 +49,19 @@ function Viewport({ onRetry }: { onRetry: () => void }) {
   const [panel, setPanel] = useState<'map' | 'settings' | null>(null)
   const boardEditorOpen = useCampusStore((s) => s.boardEditorOpen)
   const setBoardEditorOpen = useCampusStore((s) => s.setBoardEditorOpen)
+  const mentorNearby = useCampusStore((s) => s.mentorNearby)
+  const mentorSpeaking = useCampusStore((s) => s.mentorSpeaking)
+  const showMentorPop = Boolean(walk && status === 'ready' && !loading && !activity && !panel && scene === 'campus' && mentorNearby)
+
+  useEffect(() => {
+    if (!showMentorPop) return
+    void speakWithSarvam(MENTOR_GREETING, {
+      shouldContinue: () => useCampusStore.getState().mentorNearby,
+    })
+    return () => {
+      stopMentorSpeech()
+    }
+  }, [showMentorPop])
   function changeLook(settings: LookSettings) { setLook(settings); saveLook(settings) }
   function closePanel() { setPanel(null); focus.current?.focus() }
   function resume() {
@@ -97,10 +114,10 @@ function Viewport({ onRetry }: { onRetry: () => void }) {
       {status === 'ready' && !loading && !activity && !panel && (
         <div className="walk-overlay">
           {walk ? <>
-            {!lock && <button className="mouse-resume" type="button" onClick={resume}>Resume mouse look</button>}
-            <button type="button" onClick={() => { unlockView(); setPanel('map') }}>Map</button>
-            <button type="button" onClick={() => { unlockView(); setPanel('settings') }}>Settings</button>
             {scene === 'campus' ? <>
+              {!lock && <button className="mouse-resume" type="button" onClick={resume}>Resume mouse look</button>}
+              <button type="button" onClick={() => { unlockView(); setPanel('map') }}>Map</button>
+              <button type="button" onClick={() => { unlockView(); setPanel('settings') }}>Settings</button>
               <button type="button" onClick={game.inspect}>Inspect campus</button>
               <button type="button" onClick={() => game.start(campus.spawn.position)}>Reset to spawn</button>
               <label>Go to district <select value="" onChange={(event) => {
@@ -122,27 +139,27 @@ function Viewport({ onRetry }: { onRetry: () => void }) {
                 }
               }}>
                 <option value="" disabled>Choose destination</option>
-                <option value="guide">Hikari · South Gate</option>
+                {campus.districts.map(({ id, name }) => <option key={id} value={id}>{name}</option>)}
                 <option value="mentor">Astra · AI Mentor</option>
                 <option value="plaza">Knowledge Plaza</option>
+                <option value="guide">Hikari · South Gate</option>
                 <option value="west-bridge">West bridge approach</option><option value="east-bridge">East bridge approach</option>
-                {campus.districts.map(({ id, name }) => <option key={id} value={id}>{name}</option>)}
               </select></label>
-            </> : game.seated ? (
-              <button type="button" className="action-button" onClick={game.openSeatedActivity}>
-                {scene === 'practice' ? 'Open Lab' : scene === 'learn' ? 'Open Lesson' : scene === 'teach' ? 'Open Teaching Studio' : 'Open Arena'}
-              </button>
-            ) : <>
-              <button type="button" onClick={() => game.start(roomStation)}>Go to station</button>
-              <button type="button" onClick={() => game.start(roomExit)}>Go to exit</button>
+            </> : (
               <button type="button" onClick={() => { unlockView(); setBoardEditorOpen(true) }}>Edit Board</button>
-              <button type="button" onClick={() => game.exitRoom(false)}>Exit to campus</button>
-              <button type="button" onClick={() => game.exitRoom(true)}>Return to spawn</button>
-            </>}
-            {action && <button type="button" className="action-button" onClick={() => { game.interact(); focus.current?.focus() }}>
-              {action.label} <kbd>E</kbd>
-            </button>}
-            <WalkControls />
+            )}
+            {scene === 'campus' && action && (
+              <button type="button" className="action-button" onClick={() => { game.interact(); focus.current?.focus() }}>
+                {action.label} <kbd>E</kbd>
+              </button>
+            )}
+            <WalkControls
+              scene={scene}
+              seated={Boolean(game.seated)}
+              action={action}
+              onInteract={() => { game.interact(); focus.current?.focus() }}
+              onOpenActivity={() => { unlockView(); game.openStationActivity() }}
+            />
           </> : <button type="button" onClick={() => game.start(campus.spawn.position)}>Walk campus</button>}
         </div>
       )}
@@ -152,11 +169,47 @@ function Viewport({ onRetry }: { onRetry: () => void }) {
           : <GameplaySettings settings={look} update={changeLook} reset={() => changeLook(defaultLook)} />}
         <button type="button" onClick={closePanel}>Return to exploration</button>
       </div>}
-      {walk && status === 'ready' && <div className="quest-tracker">
-        <strong>{scene === 'campus' ? 'Knowledge Campus' : rooms[scene].name}</strong>
+      {walk && status === 'ready' && scene === 'campus' && <div className="quest-tracker">
+        <strong>Knowledge Campus</strong>
         <span>Journey of Knowledge · {game.progress.length}/{objectives.length}</span>
         <span>{next?.label ?? 'Exploration complete'}</span>
       </div>}
+      {showMentorPop && (
+        <aside className="mentor-chat-pop" aria-label="Astra AI Mentor greeting">
+          <div className="mentor-chat-header">
+            <span className="mentor-chat-dot" aria-hidden="true" />
+            <strong>Astra · AI Mentor</strong>
+            <button
+              type="button"
+              className="mentor-chat-voice"
+              aria-label={mentorSpeaking ? 'Stop mentor voice' : 'Hear mentor greeting'}
+              title={mentorSpeaking ? 'Stop voice' : 'Speak with Sarvam AI'}
+              onClick={() => {
+                if (mentorSpeaking) stopMentorSpeech()
+                else void speakWithSarvam(MENTOR_GREETING)
+              }}
+            >
+              {mentorSpeaking ? <VolumeX size={14} /> : <Volume2 size={14} />}
+            </button>
+          </div>
+          <p className="mentor-chat-msg">{MENTOR_GREETING}</p>
+          {action?.id === 'talk' && action.station === 'mentor' ? (
+            <button
+              type="button"
+              className="mentor-chat-btn"
+              onClick={() => {
+                stopMentorSpeech()
+                unlockView()
+                game.interact()
+              }}
+            >
+              Talk to Mentor <kbd>E</kbd>
+            </button>
+          ) : (
+            <span className="mentor-chat-hint">Step closer to chat</span>
+          )}
+        </aside>
+      )}
       {loading && <p className="viewport-message" role="status">Entering district…</p>}
       {game.error && <p className="scene-error" role="alert">{game.error}</p>}
       {activity && (
@@ -190,6 +243,7 @@ function Viewport({ onRetry }: { onRetry: () => void }) {
 
 export default function App() {
   const antialias = useCampusStore((state) => graphicsPresets[state.graphicsPreset].antialias)
+  const mapScene = useCampusStore((state) => state.mapPlayer?.scene ?? 'campus')
   const [attempt, setAttempt] = useState(0)
   const [pathname, setPathname] = useState(() => window.location.pathname)
   const retry = () => setAttempt((count) => count + 1)
@@ -232,13 +286,15 @@ export default function App() {
             <Viewport onRetry={retry} />
           </RenderBoundary>
         </section>
-        <footer className="campus-tools">
-          <div className="viewport-caption">
-            <p>Campus greybox</p>
-            <p>{campus.dimensions.width} × {campus.dimensions.depth} units</p>
-          </div>
-          <CampusMinimap />
-        </footer>
+        {mapScene === 'campus' && (
+          <footer className="campus-tools">
+            <div className="viewport-caption">
+              <p>Campus greybox</p>
+              <p>{campus.dimensions.width} × {campus.dimensions.depth} units</p>
+            </div>
+            <CampusMinimap />
+          </footer>
+        )}
       </main>
     </div>
   )

@@ -29,29 +29,24 @@ export function ActivityDialog({
   const modal = useRef<HTMLDialogElement>(null)
   const [step, setStep] = useState(skipGreeting ? 1 : 0)
   const [fullScreen, setFullScreen] = useState(false)
-  useEffect(() => { modal.current?.showModal() }, [])
+  useEffect(() => {
+    if (station === 'mentor') {
+      const onKey = (event: KeyboardEvent) => {
+        if (event.key === 'Escape') onClose()
+      }
+      window.addEventListener('keydown', onKey)
+      return () => window.removeEventListener('keydown', onKey)
+    }
+    modal.current?.showModal()
+  }, [station, onClose])
 
   if (station === 'mentor') {
     return (
-      <dialog
-        ref={modal}
-        aria-labelledby="activity-speaker"
-        className="activity-dialog"
-        style={{
-          background: 'rgba(9, 14, 26, 0.92)',
-          backdropFilter: 'blur(16px)',
-          border: '1px solid rgba(56, 189, 248, 0.32)',
-          color: '#e2e8f0',
-          borderRadius: '16px',
-          padding: '18px 20px',
-          boxShadow: '0 24px 60px rgba(0, 0, 0, 0.55)',
-        }}
-        onCancel={(event) => { event.preventDefault(); onClose() }}
-      >
+      <aside className="campus-mentor-aside" aria-label="Astra · AI Mentor">
         <Suspense fallback={<p className="edu-muted" role="status">Connecting to Astra…</p>}>
           <CampusMentorDialog onClose={onClose} />
         </Suspense>
-      </dialog>
+      </aside>
     )
   }
 

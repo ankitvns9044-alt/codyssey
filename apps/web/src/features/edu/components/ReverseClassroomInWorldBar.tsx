@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { Volume2, VolumeX } from 'lucide-react'
+import { Mic, Play, Square, StopCircle, Volume2, VolumeX } from 'lucide-react'
 import { useCampusStore } from '../../../state/useCampusStore'
 import { reverseClassroomService } from '../services/reverseClassroomService'
 import type { LanguageMode, ReverseClassroomCatalog, ReverseClassroomSession } from '../types/reverseClassroom'
@@ -16,31 +16,31 @@ function buildQuickAnswers(session: ReverseClassroomSession | null): readonly { 
   if (turns === 0) {
     return [
       {
-        label: 'Explain core rule',
-        text: `In ${topic}, remember that indexing starts at 0, so a 4-item list uses indices 0, 1, 2, and 3—index 4 is out of bounds.`,
+        label: 'Explain core idea',
+        text: `Let's start with the core idea of ${topic}: what problem it solves and how the main mechanism works.`,
       },
       {
         label: 'Give an example',
-        text: `Think of ${topic} like numbered lockers starting at 0: the last item is always at length minus 1.`,
+        text: `Here is a simple real-world example of ${topic} in action so you can see how the pieces fit together.`,
       },
       {
         label: 'Check understanding',
-        text: `What do you think happens when we access index len(items) - 1 instead of len(items)?`,
+        text: `Before we go deeper into ${topic}, how would you explain the main rule in your own words?`,
       },
     ]
   }
   return [
     {
       label: 'Clarify step by step',
-      text: `Let's trace ${topic} step by step: start at 0, check the boundary condition before indexing, and verify the final index.`,
+      text: `Let's trace ${topic} step by step: identify the inputs, follow the control flow, and check the edge cases.`,
     },
     {
       label: 'Contrast common bug',
-      text: `The common mistake in ${topic} is off-by-one counting from 1 instead of 0. Always check 0 <= idx < len(items).`,
+      text: `A common mistake in ${topic} is skipping boundary or error handling—here is how to avoid it.`,
     },
     {
       label: 'Prompt Sora to solve',
-      text: `Great question! Using that rule on ${topic}, how would you fix the expression now?`,
+      text: `Good question! Using that rule on ${topic}, how would you fix or structure it now?`,
     },
   ]
 }
@@ -51,12 +51,18 @@ export function ReverseClassroomInWorldBar({ onOpenFullStudio }: { onOpenFullStu
   const [selectedSubject, setSelectedSubject] = useState('')
   const [selectedTopic, setSelectedTopic] = useState('')
   const [loading, setLoading] = useState(true)
+  const [classStarted, setClassStarted] = useState(false)
   const [sending, setSending] = useState(false)
+  const [recording, setRecording] = useState(false)
+  const [ending, setEnding] = useState(false)
   const [updatingLang, setUpdatingLang] = useState(false)
   const [customInput, setCustomInput] = useState('')
   const [muted, setMuted] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const audioRef = useRef<HTMLAudioElement | null>(null)
+  const recorderRef = useRef<MediaRecorder | null>(null)
+  const streamRef = useRef<MediaStream | null>(null)
+  const chunksRef = useRef<Blob[]>([])
 
   const speakLine = useCallback(async (active: ReverseClassroomSession, text: string) => {
     if (!text) return
@@ -126,7 +132,7 @@ export function ReverseClassroomInWorldBar({ onOpenFullStudio }: { onOpenFullStu
         setSelectedSubject(loaded.subject)
         setSelectedTopic(loaded.topic)
         const line = getLastStudentLine(loaded)
-        if (line) useCampusStore.getState().setSoraSpeech(line, false)
+        if (line) useCampusStore.getState().setSoraSpeech(line, false, false)
       } catch (err) {
         if (!cancelled) {
           setError(err instanceof Error ? err.message : 'Unable to connect to Reverse Classroom API.')
@@ -138,6 +144,14 @@ export function ReverseClassroomInWorldBar({ onOpenFullStudio }: { onOpenFullStu
     void init()
     return () => {
       cancelled = true
+      if (recorderRef.current && recorderRef.current.state !== 'inactive') {
+        recorderRef.current.stop()
+      }
+      recorderRef.current = null
+      if (streamRef.current) {
+        streamRef.current.getTracks().forEach((t) => t.stop())
+        streamRef.current = null
+      }
       if (audioRef.current) {
         audioRef.current.pause()
         audioRef.current = null
@@ -177,13 +191,38 @@ export function ReverseClassroomInWorldBar({ onOpenFullStudio }: { onOpenFullStu
       setSession(created)
       setSelectedSubject(created.subject)
       setSelectedTopic(created.topic)
+      setClassStarted(true)
       const line = getLastStudentLine(created)
-      if (line) useCampusStore.getState().setSoraSpeech(line, false)
+      useCampusStore.getState().setReverseClassActive(true, 0)
+      if (line) {
+        useCampusStore.getState().setSoraSpeech(line, false, true)
+        void speakLine(created, line)
+      }
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to start topic session.')
     } finally {
       setLoading(false)
     }
+  }
+
+  function handleStartClass() {
+    if (loading || sending) return
+    if (
+      session &&
+      session.status === 'active' &&
+      session.subject === selectedSubject &&
+      session.topic === selectedTopic
+    ) {
+      setClassStarted(true)
+      const line = getLastStudentLine(session)
+      useCampusStore.getState().setReverseClassActive(true, 0)
+      if (line) {
+        useCampusStore.getState().setSoraSpeech(line, false, true)
+        void speakLine(session, line)
+      }
+      return
+    }
+    void startTopicSession(selectedSubject, selectedTopic)
   }
 
   async function submitAnswer(text: string) {
@@ -195,6 +234,8 @@ export function ReverseClassroomInWorldBar({ onOpenFullStudio }: { onOpenFullStu
       const res = await reverseClassroomService.sendMessage(session.id, trimmed, session.language)
       setSession(res.session)
       setCustomInput('')
+      useCampusStore.getState().setReverseClassActive(true)
+      useCampusStore.getState().advanceReverseStudent()
       await speakLine(res.session, res.student_message.content)
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to send answer to Sora.')
@@ -203,19 +244,119 @@ export function ReverseClassroomInWorldBar({ onOpenFullStudio }: { onOpenFullStu
     }
   }
 
+  async function toggleVoiceTurn() {
+    if (recording) {
+      if (recorderRef.current && recorderRef.current.state !== 'inactive') {
+        recorderRef.current.stop()
+      }
+      setRecording(false)
+      return
+    }
+
+    if (!session || sending || ending) return
+    setError(null)
+    if (audioRef.current) {
+      audioRef.current.pause()
+      audioRef.current = null
+    }
+
+    if (typeof navigator === 'undefined' || !navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === 'undefined') {
+      setError('Microphone recording is not supported in this browser.')
+      return
+    }
+
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true })
+      streamRef.current = stream
+      chunksRef.current = []
+      const mimeType = MediaRecorder.isTypeSupported('audio/webm;codecs=opus')
+        ? 'audio/webm;codecs=opus'
+        : MediaRecorder.isTypeSupported('audio/webm')
+          ? 'audio/webm'
+          : ''
+      const recorder = mimeType ? new MediaRecorder(stream, { mimeType }) : new MediaRecorder(stream)
+      recorderRef.current = recorder
+
+      recorder.ondataavailable = (evt) => {
+        if (evt.data.size > 0) chunksRef.current.push(evt.data)
+      }
+
+      recorder.onstop = () => {
+        const blob = new Blob(chunksRef.current, { type: recorder.mimeType || 'audio/webm' })
+        chunksRef.current = []
+        if (streamRef.current) {
+          streamRef.current.getTracks().forEach((t) => t.stop())
+          streamRef.current = null
+        }
+        recorderRef.current = null
+        if (blob.size < 128) return
+
+        setSending(true)
+        void reverseClassroomService.sendVoiceTurn(session.id, blob, session.language)
+          .then(async (res) => {
+            setSession(res.session)
+            useCampusStore.getState().setReverseClassActive(true)
+            useCampusStore.getState().advanceReverseStudent()
+            const replyText = res.student_message.content
+            if (!muted && res.audio_base64 && res.audio_mime_type) {
+              useCampusStore.getState().setSoraSpeech(replyText, true)
+              const audio = new Audio(`data:${res.audio_mime_type};base64,${res.audio_base64}`)
+              audioRef.current = audio
+              audio.onended = () => useCampusStore.getState().setSoraSpeech(replyText, false)
+              audio.onerror = () => useCampusStore.getState().setSoraSpeech(replyText, false)
+              await audio.play().catch(() => useCampusStore.getState().setSoraSpeech(replyText, false))
+            } else {
+              await speakLine(res.session, replyText)
+            }
+          })
+          .catch((err) => {
+            setError(err instanceof Error ? err.message : 'Voice turn failed. Try speaking again or type.')
+          })
+          .finally(() => setSending(false))
+      }
+
+      recorder.start()
+      setRecording(true)
+    } catch {
+      setError('Microphone permission denied or unavailable.')
+    }
+  }
+
+  async function handleEndClass() {
+    if (!session || ending || session.status !== 'active') return
+    setEnding(true)
+    setError(null)
+    try {
+      const completed = await reverseClassroomService.endSession(session.id)
+      setSession(completed)
+      useCampusStore.getState().setReverseClassActive(false)
+      const feedback = completed.final_evaluation?.ai_student_feedback
+      if (feedback) {
+        await speakLine(completed, feedback)
+      }
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to end class and generate report.')
+    } finally {
+      setEnding(false)
+    }
+  }
+
   const quickAnswers = buildQuickAnswers(session)
   const currentLine = getLastStudentLine(session)
+  const evalData = session?.final_evaluation
 
   return (
     <div
       style={{
         position: 'fixed',
-        right: '1rem',
-        bottom: '1rem',
+        right: '0.8rem',
+        top: '3.6rem',
+        maxHeight: 'calc(100dvh - 4.5rem)',
+        overflowY: 'auto',
         zIndex: 25,
-        width: 'min(420px, calc(100vw - 2rem))',
-        background: 'rgba(17, 27, 29, 0.9)',
-        backdropFilter: 'blur(8px)',
+        width: 'min(420px, calc(100vw - 1.6rem))',
+        background: 'rgba(17, 27, 29, 0.92)',
+        backdropFilter: 'blur(10px)',
         border: '1px solid rgba(179, 152, 216, 0.45)',
         borderRadius: '12px',
         padding: '0.75rem 0.9rem',
@@ -223,10 +364,10 @@ export function ReverseClassroomInWorldBar({ onOpenFullStudio }: { onOpenFullStu
         display: 'flex',
         flexDirection: 'column',
         gap: '0.55rem',
-        boxShadow: '0 10px 30px rgba(0, 0, 0, 0.35)',
+        boxShadow: '0 10px 30px rgba(0, 0, 0, 0.4)',
       }}
     >
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '0.5rem' }}>
+      <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: '0.45rem' }}>
         <span style={{ fontSize: '0.8rem', fontWeight: 700, color: '#b398d8', letterSpacing: '0.03em' }}>
           {session ? `SORA · ${session.topic.toUpperCase()}` : 'SORA · AI STUDENT'}
         </span>
@@ -269,6 +410,27 @@ export function ReverseClassroomInWorldBar({ onOpenFullStudio }: { onOpenFullStu
           >
             {muted ? <VolumeX size={14} /> : <Volume2 size={14} />}
           </button>
+          {classStarted && session && session.status === 'active' && (
+            <button
+              type="button"
+              disabled={ending || sending}
+              onClick={() => void handleEndClass()}
+              style={{
+                padding: '0.25rem 0.5rem',
+                fontSize: '0.75rem',
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '0.25rem',
+                background: 'rgba(183, 68, 56, 0.85)',
+                border: '1px solid rgba(252, 165, 165, 0.45)',
+                color: '#fff',
+                borderRadius: '6px',
+              }}
+            >
+              <StopCircle size={13} />
+              {ending ? 'Evaluating…' : 'End Class'}
+            </button>
+          )}
           <button type="button" onClick={onOpenFullStudio} style={{ padding: '0.25rem 0.5rem', fontSize: '0.75rem' }}>
             Full Studio
           </button>
@@ -326,19 +488,153 @@ export function ReverseClassroomInWorldBar({ onOpenFullStudio }: { onOpenFullStu
               <option key={t} value={t}>{t}</option>
             ))}
           </select>
-          <button
-            type="button"
-            disabled={loading || sending || !selectedTopic || (session?.subject === selectedSubject && session?.topic === selectedTopic)}
-            onClick={() => void startTopicSession(selectedSubject, selectedTopic)}
-            style={{ padding: '0.24rem 0.5rem', fontSize: '0.75rem', whiteSpace: 'nowrap' }}
-          >
-            Teach Topic
-          </button>
+          {!classStarted ? (
+            <button
+              type="button"
+              disabled={loading || sending || !selectedTopic}
+              onClick={handleStartClass}
+              style={{
+                padding: '0.26rem 0.65rem',
+                fontSize: '0.76rem',
+                fontWeight: 600,
+                whiteSpace: 'nowrap',
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '0.3rem',
+                background: '#29473e',
+                border: '1px solid #dfb761',
+                color: '#f4e9d5',
+                borderRadius: '6px',
+              }}
+            >
+              <Play size={12} />
+              Start Class
+            </button>
+          ) : (
+            <button
+              type="button"
+              disabled={loading || sending || !selectedTopic || (session?.subject === selectedSubject && session?.topic === selectedTopic)}
+              onClick={() => void startTopicSession(selectedSubject, selectedTopic)}
+              style={{ padding: '0.24rem 0.5rem', fontSize: '0.75rem', whiteSpace: 'nowrap' }}
+            >
+              Teach Topic
+            </button>
+          )}
         </div>
       )}
 
-      {!loading && session && (
+      {!loading && !classStarted && session?.status === 'active' && (
+        <p style={{ margin: 0, fontSize: '0.78rem', color: '#c4d0d2' }}>
+          Pick a subject &amp; topic, then click <strong>Start Class</strong> to begin teaching Sora and classmates.
+        </p>
+      )}
+
+      {!loading && session && evalData && session.status !== 'active' && (
+        <div
+          style={{
+            display: 'flex',
+            flexDirection: 'column',
+            gap: '0.55rem',
+            padding: '0.65rem 0.75rem',
+            borderRadius: '10px',
+            background: 'rgba(30, 42, 46, 0.85)',
+            border: '1px solid rgba(223, 183, 97, 0.4)',
+          }}
+        >
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '0.5rem' }}>
+            <strong style={{ color: '#dfb761', fontSize: '0.84rem' }}>Teaching Report</strong>
+            <span
+              style={{
+                padding: '0.18rem 0.5rem',
+                borderRadius: '999px',
+                background: 'rgba(223, 183, 97, 0.18)',
+                border: '1px solid rgba(223, 183, 97, 0.5)',
+                color: '#f8e7b8',
+                fontWeight: 700,
+                fontSize: '0.8rem',
+              }}
+            >
+              {Math.round(evalData.overall_score)} / 100
+            </span>
+          </div>
+
+          <p style={{ margin: 0, fontSize: '0.8rem', lineHeight: 1.4, color: '#e2e8f0', fontStyle: 'italic' }}>
+            &ldquo;{evalData.ai_student_feedback}&rdquo; — Sora
+          </p>
+
+          {evalData.dimensions.length > 0 && (
+            <div style={{ display: 'grid', gap: '0.3rem' }}>
+              {evalData.dimensions.map((dim) => (
+                <div key={dim.name} style={{ fontSize: '0.75rem' }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', color: '#cbd5e1' }}>
+                    <span>{dim.name}</span>
+                    <strong>{Math.round(dim.score)}/100</strong>
+                  </div>
+                  <div style={{ height: '5px', borderRadius: '999px', background: 'rgba(255,255,255,0.1)', overflow: 'hidden', marginTop: '2px' }}>
+                    <div
+                      style={{
+                        width: `${Math.min(100, Math.max(0, dim.score))}%`,
+                        height: '100%',
+                        background: '#b398d8',
+                      }}
+                    />
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+
+          {evalData.what_you_taught_well.length > 0 && (
+            <div style={{ fontSize: '0.76rem', color: '#a7f3d0' }}>
+              <strong>Taught well:</strong> {evalData.what_you_taught_well[0]?.concept} — {evalData.what_you_taught_well[0]?.evidence}
+            </div>
+          )}
+
+          {evalData.where_you_struggled.length > 0 && (
+            <div style={{ fontSize: '0.76rem', color: '#fde68a' }}>
+              <strong>Improve next:</strong> {evalData.where_you_struggled[0]?.issue} — {evalData.where_you_struggled[0]?.evidence}
+            </div>
+          )}
+
+          <div style={{ display: 'flex', gap: '0.4rem', marginTop: '0.2rem' }}>
+            <button
+              type="button"
+              onClick={() => void startTopicSession(selectedSubject, selectedTopic)}
+              style={{ flex: 1, padding: '0.32rem 0.55rem', fontSize: '0.78rem' }}
+            >
+              Start New Class
+            </button>
+            <button
+              type="button"
+              onClick={onOpenFullStudio}
+              style={{ padding: '0.32rem 0.55rem', fontSize: '0.78rem' }}
+            >
+              Full Report
+            </button>
+          </div>
+        </div>
+      )}
+
+      {!loading && classStarted && session && session.status === 'active' && (
         <>
+          {currentLine && (
+            <div
+              style={{
+                padding: '0.45rem 0.65rem',
+                borderRadius: '8px',
+                background: 'rgba(179, 152, 216, 0.12)',
+                borderLeft: '3px solid #b398d8',
+                fontSize: '0.82rem',
+                lineHeight: 1.4,
+                color: '#f6f2fa',
+              }}
+            >
+              <strong style={{ color: '#cbb6ea', fontSize: '0.72rem', display: 'block', marginBottom: '0.15rem' }}>
+                Sora asks:
+              </strong>
+              {currentLine}
+            </div>
+          )}
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.4rem' }}>
             {quickAnswers.map((ans) => (
               <button
@@ -372,8 +668,8 @@ export function ReverseClassroomInWorldBar({ onOpenFullStudio }: { onOpenFullStu
               type="text"
               value={customInput}
               onChange={(e) => setCustomInput(e.currentTarget.value)}
-              placeholder="Answer Sora's question..."
-              disabled={sending}
+              placeholder={recording ? 'Listening… tap stop to send' : "Answer Sora's question..."}
+              disabled={sending || recording}
               style={{
                 flex: 1,
                 minWidth: 0,
@@ -385,7 +681,26 @@ export function ReverseClassroomInWorldBar({ onOpenFullStudio }: { onOpenFullStu
                 fontSize: '0.82rem',
               }}
             />
-            <button type="submit" disabled={sending || !customInput.trim()} style={{ padding: '0.38rem 0.7rem', fontSize: '0.8rem' }}>
+            <button
+              type="button"
+              disabled={sending || ending}
+              onClick={() => void toggleVoiceTurn()}
+              aria-label={recording ? 'Stop recording and send' : 'Speak to Sora'}
+              title={recording ? 'Stop & send voice' : 'Voice conversation (Sarvam AI)'}
+              style={{
+                padding: '0.38rem 0.6rem',
+                display: 'inline-flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                borderRadius: '8px',
+                border: recording ? '1px solid #fca5a5' : '1px solid rgba(179, 152, 216, 0.55)',
+                background: recording ? '#b74438' : 'rgba(87, 74, 110, 0.55)',
+                color: '#ffffff',
+              }}
+            >
+              {recording ? <Square size={14} /> : <Mic size={15} />}
+            </button>
+            <button type="submit" disabled={sending || recording || !customInput.trim()} style={{ padding: '0.38rem 0.7rem', fontSize: '0.8rem' }}>
               Send
             </button>
           </form>
