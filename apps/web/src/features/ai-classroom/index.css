@@ -1,0 +1,147 @@
+.classroom-studio {
+  color-scheme: light;
+  font-family: 'Inter', system-ui, sans-serif;
+  color: #1c2034;
+  background: radial-gradient(ellipse at 30% 14%, #fae1cd, transparent 48%), #f8f2ea;
+}
+
+.classroom-topbar {
+  background: #fff9f2f5;
+  border-bottom: 1px solid #dfcfc3;
+  backdrop-filter: blur(16px);
+}
+
+.classroom-lobby-art {
+  min-width: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 20px;
+  background: radial-gradient(ellipse, #f5d4a2, #ffefdd 65%, transparent 75%);
+  animation: classroom-art-left 660ms cubic-bezier(.18,.7,.2,1) both;
+}
+.classroom-lobby-art svg {
+  filter: drop-shadow(0 12px 16px #5b3c2840);
+}
+@keyframes classroom-art-left {
+  from { opacity: 0; transform: translateX(-22px) scale(.96); }
+  to { opacity: 1; transform: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .classroom-studio :is(.classroom-lobby-art, .animate-classroom-enter, .animate-float-voxel, .animate-pulse) {
+    animation: none;
+  }
+}
+
+.classroom-studio .font-hand {
+  font-family: "Caveat", cursive;
+}
+
+.classroom-studio .font-hand-note {
+  font-family: "Patrick Hand", cursive;
+}
+
+.classroom-studio .font-pixel {
+  font-family: "Silkscreen", monospace;
+}
+
+.classroom-studio .font-mono-code {
+  font-family: "JetBrains Mono", monospace;
+}
+
+.classroom-studio .codyssey-card {
+  background-color: #fffdf9;
+  border: 1px solid #dfcfc3;
+  border-radius: 18px;
+  box-shadow: 0 12px 32px #36221f14;
+}
+
+.classroom-studio .codyssey-card-sm {
+  background-color: #ffffff;
+  border: 1px solid #dfcfc3;
+  border-radius: 14px;
+  box-shadow: 0 5px 0 #36221f24;
+}
+
+.classroom-studio .codyssey-btn {
+  border: 1px solid #dfcfc3;
+  border-radius: 12px;
+  box-shadow: 0 5px 0 #36221f24;
+  transition: transform 0.1s ease, box-shadow 0.1s ease;
+}
+
+.classroom-studio .codyssey-btn:hover:not(:disabled) {
+  transform: translate(-1px, -1px);
+  box-shadow: 4px 4px 0px #1a1a2e;
+}
+
+.classroom-studio .codyssey-btn:active:not(:disabled) {
+  transform: translate(2px, 2px);
+  box-shadow: 1px 1px 0px #1a1a2e;
+}
+
+.classroom-studio .notebook-paper {
+  background-color: #fffef6;
+  background-image:
+    linear-gradient(to right, transparent 42px, #f7b2ad 42px, #f7b2ad 44px, transparent 44px),
+    radial-gradient(#d8d2c5 1px, transparent 1px);
+  background-size: 100% 100%, 20px 20px;
+}
+
+.classroom-studio .highlighter-yellow {
+  background: linear-gradient(120deg, rgba(255, 230, 109, 0.7) 0%, rgba(255, 230, 109, 0.9) 100%);
+  padding: 0 5px;
+  border-radius: 4px;
+}
+
+.classroom-studio .highlighter-mint {
+  background: linear-gradient(120deg, rgba(200, 247, 220, 0.75) 0%, rgba(167, 243, 208, 0.9) 100%);
+  padding: 0 5px;
+  border-radius: 4px;
+}
+
+.classroom-studio .highlighter-lavender {
+  background: linear-gradient(120deg, rgba(228, 217, 255, 0.8) 0%, rgba(216, 198, 255, 0.95) 100%);
+  padding: 0 5px;
+  border-radius: 4px;
+}
+
+@keyframes floatVoxel {
+  0%, 100% {
+    transform: translateY(0px) rotate(0deg);
+  }
+  50% {
+    transform: translateY(-7px) rotate(2deg);
+  }
+}
+
+.classroom-studio .animate-float-voxel {
+  animation: floatVoxel 3.6s ease-in-out infinite;
+}
+
+@keyframes classroomEnter {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.classroom-studio .animate-classroom-enter {
+  animation: classroomEnter 0.42s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@media print {
+  .classroom-studio {
+    background: #ffffff !important;
+  }
+  .classroom-studio .no-print {
+    display: none !important;
+  }
+  .classroom-studio .notebook-paper {
+    border: none !important;
+    box-shadow: none !important;
+  }
+}

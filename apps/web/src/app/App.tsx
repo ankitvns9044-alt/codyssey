@@ -11,11 +11,13 @@ import { graphicsPresets, isMotionReduced } from '../world/config/graphics'
 import { useReducedMotion } from '../world/config/useReducedMotion'
 import { RenderBoundary } from './RenderBoundary'
 import { GameplaySettings } from '../ui/hud/GameplaySettings'
+import { AvatarSelectorModal } from '../ui/hud/AvatarSelectorModal'
 import { defaultLook, readLook, requestViewLock, saveLook, unlockView, type LookSettings } from '../world/player/lookInput'
 import { isDashboardRoute, isLandingRoute } from '../features/edu/campusRouter'
 
 const WorldViewport = lazy(() => import('../world/scene/WorldViewport'))
 const StudentDashboard = lazy(() => import('../features/edu/components/StudentDashboard'))
+const AIClassroom = lazy(() => import('../features/ai-classroom/App'))
 const LandingPage = lazy(() => import('../features/landing/LandingPage'))
 
 function ViewportError({ onRetry, message }: { onRetry: () => void; message: string }) {
@@ -30,6 +32,10 @@ function ViewportError({ onRetry, message }: { onRetry: () => void; message: str
 function Viewport({ onRetry }: { onRetry: () => void }) {
   const target = useCampusStore((state) => state.cameraTarget)
   const preset = useCampusStore((state) => state.graphicsPreset)
+  const selectedAvatar = useCampusStore((state) => state.selectedAvatar)
+  const avatarPickerOpen = useCampusStore((state) => state.avatarPickerOpen)
+  const setSelectedAvatar = useCampusStore((state) => state.setSelectedAvatar)
+  const setAvatarPickerOpen = useCampusStore((state) => state.setAvatarPickerOpen)
   const settings = graphicsPresets[preset]
   const systemMotion = useReducedMotion()
   const [status, setStatus] = useState<'loading' | 'ready' | 'lost'>('loading')
@@ -53,7 +59,7 @@ function Viewport({ onRetry }: { onRetry: () => void }) {
   const objective = next?.id
   useEffect(() => { useCampusStore.setState({ objective }) }, [objective])
   const onInteractKey = useEffectEvent((event: KeyboardEvent) => {
-    if (status !== 'ready' || event.repeat || activity || loading ||
+    if (status !== 'ready' || event.repeat || activity || loading || avatarPickerOpen ||
       (event.target instanceof HTMLElement && event.target.closest('select, input, textarea, dialog, [contenteditable]'))) return
     const key = event.key.toLowerCase()
     if (key === 'escape' && panel) { closePanel(); return }
@@ -80,13 +86,13 @@ function Viewport({ onRetry }: { onRetry: () => void }) {
     >
       <Suspense>
         <WorldViewport target={target} settings={settings} onReady={onReady} onContextLost={onContextLost}
-          walk={status === 'lost' ? null : walk} scene={scene} paused={loading || !!activity || !!panel}
+          walk={status === 'lost' ? null : walk} scene={scene} paused={loading || !!activity || !!panel || avatarPickerOpen}
           reducedMotion={reducedMotion} onPosition={game.onPosition} view={{
             settings: look, onLock: setLock, onActivate: game.interact,
           }} />
       </Suspense>
-      {walk && status === 'ready' && !loading && !activity && !panel && <span className="crosshair" aria-hidden="true" />}
-      {status === 'ready' && !loading && !activity && !panel && (
+      {walk && status === 'ready' && !loading && !activity && !panel && !avatarPickerOpen && <span className="crosshair" aria-hidden="true" />}
+      {status === 'ready' && !loading && !activity && !panel && !avatarPickerOpen && (
         <div className="walk-overlay">
           {walk ? <>
             {!lock && <button className="mouse-resume" type="button" onClick={resume}>Resume mouse look</button>}
@@ -156,6 +162,22 @@ function Viewport({ onRetry }: { onRetry: () => void }) {
       )}
       {status === 'loading' && <p className="viewport-message" role="status">Loading 3D view…</p>}
       {status === 'lost' && <ViewportError message="The browser lost the 3D view." onRetry={onRetry} />}
+      {avatarPickerOpen && (
+        <AvatarSelectorModal
+          initialAvatar={selectedAvatar}
+          reducedMotion={reducedMotion}
+          onConfirm={(avatarId) => {
+            setSelectedAvatar(avatarId)
+            setAvatarPickerOpen(false)
+            if (!look.third) changeLook({ ...look, third: true })
+            focus.current?.focus()
+          }}
+          onCancel={() => {
+            setAvatarPickerOpen(false)
+            focus.current?.focus()
+          }}
+        />
+      )}
     </div>
   )
 }
@@ -180,6 +202,14 @@ export default function App() {
     return (
       <Suspense fallback={<div className="viewport-message" role="status">Loading CODYSSEY…</div>}>
         <LandingPage />
+      </Suspense>
+    )
+  }
+
+  if (pathname.replace(/\/+$/, '') === '/ai-classroom') {
+    return (
+      <Suspense fallback={<div className="viewport-message" role="status">Loading AI Classroom…</div>}>
+        <AIClassroom />
       </Suspense>
     )
   }

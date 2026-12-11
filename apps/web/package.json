@@ -21,6 +21,7 @@
     "@react-three/fiber": "9.8.2",
     "@tailwindcss/vite": "^4.3.5",
     "lucide-react": "1.89.0",
+    "mermaid": "11.17.2",
     "monaco-editor": "0.53.0",
     "motion": "^15.0.2",
     "react": "19.3.1",

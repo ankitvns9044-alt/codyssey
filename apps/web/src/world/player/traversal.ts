@@ -6,7 +6,8 @@ import { terrainHeightAt } from '../terrain/terrainProfile'
 import { playerConfig } from './gameplayPhysics'
 
 const clearance = playerConfig.radius
-const smallObstacles = [...arrivalLanterns, ...plazaSignposts.map(({ at }) => at), campus.spawn.guide, campus.spawn.mentor]
+const smallObstacles: readonly Point3[] = [...arrivalLanterns, ...plazaSignposts.map(({ at }) => at), [-5.7, 0, 35.5]]
+const npcObstacles: readonly Point3[] = [campus.spawn.guide, campus.spawn.mentor]
 
 export function walkableHeight(x: number, z: number): number | undefined {
   if (Math.abs(x) > campus.dimensions.width / 2 - clearance ||
@@ -18,13 +19,26 @@ export function walkableHeight(x: number, z: number): number | undefined {
       Math.abs(Math.abs(x) - (gate.opening / 2 + 0.48)) < 0.75 + clearance) return
   if (trees.some(([tx, tz, height]) => Math.hypot(x - tx, z - tz) < clearance + height * 0.07)) return
   if (smallObstacles
-    .some(([px, , pz]) => Math.hypot(x - px, z - pz) < clearance + 0.2)) return
+    .some(([px, , pz]) => Math.hypot(x - px, z - pz) < clearance + 0.25)) return
+  if (npcObstacles
+    .some(([px, , pz]) => Math.hypot(x - px, z - pz) < clearance + 0.45)) return
   if (plazaBenches.some(({ at: [px, , pz], rotationY }) => {
     const dx = x - px
     const dz = z - pz
     return Math.abs(dx * Math.cos(rotationY) - dz * Math.sin(rotationY)) < 1.45 + clearance &&
       Math.abs(dx * Math.sin(rotationY) + dz * Math.cos(rotationY)) < 0.35 + clearance
   })) return
+
+  for (const ridge of campus.ridge) {
+    const dx = x - ridge.position[0]
+    const dz = z - ridge.position[2]
+    const sin = Math.sin(ridge.rotationY)
+    const cos = Math.cos(ridge.rotationY)
+    const localX = dx * cos - dz * sin
+    const localZ = dx * sin + dz * cos
+    if (Math.abs(localX) < ridge.dimensions[0] / 2 + clearance &&
+        Math.abs(localZ) < ridge.dimensions[2] / 2 + clearance) return
+  }
 
   for (const bridge of Object.values(campus.bridges)) {
     const localX = x - bridge.center[0]
@@ -42,12 +56,17 @@ export function walkableHeight(x: number, z: number): number | undefined {
     const localX = dx * cos - dz * sin
     const localZ = dx * sin + dz * cos
     const [width, , depth] = district.dimensions
-    if (Math.abs(localX) < width / 2 + clearance && Math.abs(localZ) < depth / 2 + clearance) return
+    const facadeMargin = 0.25
+    if (district.id === 'practice' && Math.hypot(localX - 3.65, localZ - (depth / 2 + 0.8)) < clearance + 0.55) return
+    if (district.id === 'teach' && Math.hypot(localX + 4.1, localZ - (depth / 2 + 1.7)) < clearance + 0.45) return
     const run = Math.hypot(district.interaction.center[0] - district.entrance[0],
       district.interaction.center[2] - district.entrance[2])
-    if (Math.abs(localX) < 1.6 && localZ >= depth / 2 && localZ < depth / 2 + run) {
+    const onApproach = Math.abs(localX) < 1.6 && localZ >= depth / 2 + facadeMargin + clearance && localZ < depth / 2 + run
+    if (onApproach) {
       return district.entrance[1] * (1 - (localZ - depth / 2) / run) + 0.083
     }
+    if (Math.abs(localX) < width / 2 + facadeMargin + clearance &&
+        Math.abs(localZ) < depth / 2 + facadeMargin + clearance) return
   }
 
   const height = terrainHeightAt(x, z)

@@ -185,6 +185,7 @@ export interface FooterAction {
 export interface DoodleCrewFooterProps {
   wordmark?: string
   brand?: string
+  brandLogo?: React.ReactNode
   blurb?: string
   tagline?: string
   columns?: FooterColumn[]
@@ -513,6 +514,7 @@ const Link = ({ link, className }: { link: FooterLink; className?: string }) =>
 export default function DoodleCrewFooter({
   wordmark = "MISCHIEF",
   brand = "mischief",
+  brandLogo,
   blurb = "We draw every frame by hand and ship a new chapter every season. Come make a little trouble with us.",
   tagline = "A hand-drawn world for the troublemaker in all of us.",
   columns = DEFAULT_COLUMNS,
@@ -939,7 +941,7 @@ export default function DoodleCrewFooter({
 
       <div className="dcf-top dcf-rise" style={{ "--d": "0ms" } as React.CSSProperties}>
         <div className="dcf-brand">
-          <span className="dcf-logo" aria-hidden="true">
+          {brandLogo ?? <span className="dcf-logo" aria-hidden="true">
             <svg viewBox="-60 -150 120 120" width="30" height="30">
               <g className="dcf-art">
                 <path d="M-30 -104 C-40 -112 -44 -124 -40 -138 C-32 -129 -22 -122 -13 -114 Z" />
@@ -950,7 +952,7 @@ export default function DoodleCrewFooter({
                 <path className="n" d="M-12 -66 C-6 -60 6 -60 12 -67" />
               </g>
             </svg>
-          </span>
+          </span>}
           <span className="dcf-brandname">{brand}</span>
         </div>
         {blurb && <p className="dcf-blurb">{blurb}</p>}

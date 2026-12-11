@@ -1,7 +1,10 @@
 import { useEffect, useRef, useState } from 'react'
-import { ArrowLeft, Compass, Flame, Sparkles, Trophy, Wallet } from 'lucide-react'
+import { ArrowLeft, Flame, Sparkles, Trophy, UserCheck, Wallet } from 'lucide-react'
+import { BrandLogo } from '../../components/ui/BrandLogo'
 import { useCampusStore } from '../../state/useCampusStore'
 import { getGraphicsPreset } from '../../world/config/graphics'
+import { getAvatarOption } from '../../world/player/avatarCatalog'
+import { unlockView } from '../../world/player/lookInput'
 import { navigateCampusUrl } from '../../features/edu/campusRouter'
 import { dashboardService } from '../../features/edu/services/dashboardService'
 import { labsService } from '../../features/edu/services/labsService'
@@ -10,6 +13,9 @@ import type { AchievementItem, DashboardResponse } from '../../features/edu/type
 export function CampusHud() {
   const graphics = useCampusStore((state) => state.graphicsPreset)
   const setGraphics = useCampusStore((state) => state.setGraphicsPreset)
+  const selectedAvatar = useCampusStore((state) => state.selectedAvatar)
+  const setAvatarPickerOpen = useCampusStore((state) => state.setAvatarPickerOpen)
+  const avatarOption = getAvatarOption(selectedAvatar)
   const [walletOpen, setWalletOpen] = useState(false)
   const [dashboard, setDashboard] = useState<DashboardResponse | null>(null)
   const [achievements, setAchievements] = useState<AchievementItem[]>([])
@@ -43,7 +49,7 @@ export function CampusHud() {
   return (
     <header className="campus-header">
       <div className="campus-brand">
-        <Compass aria-hidden="true" size={24} strokeWidth={1.5} />
+        <BrandLogo size={32} />
         <div>
           <p className="wordmark">CODYSSEY</p>
           <h1>Knowledge Campus</h1>
@@ -54,6 +60,10 @@ export function CampusHud() {
         <button type="button" onClick={() => navigateCampusUrl('/')}>
           <ArrowLeft size={15} style={{ verticalAlign: 'middle', marginRight: 4 }} />
           Dashboard
+        </button>
+        <button type="button" onClick={() => { unlockView(); setAvatarPickerOpen(true) }}>
+          <UserCheck size={15} style={{ verticalAlign: 'middle', marginRight: 4 }} />
+          Avatar: {avatarOption.name}
         </button>
         <button type="button" onClick={() => setWalletOpen(true)}>
           <Wallet size={15} style={{ verticalAlign: 'middle', marginRight: 4 }} />

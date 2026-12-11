@@ -51,9 +51,9 @@ export function nearbyAction(scene: SceneId, [x, , z]: Point3): Action | undefin
 }
 
 export function roomHeight(x: number, z: number): number | undefined {
-  if (Math.abs(x) > 8.6 || Math.abs(z) > 11.1) return
-  if (Math.abs(x) > 3.15 && Math.abs(x) < 7.6 && [-3, 0, 3, 6].some((row) => Math.abs(z - row) < 0.87)) return
-  if (z < -10.15 || Math.hypot(x - roomNpc[0], z - roomNpc[2]) < 0.68) return
+  if (Math.abs(x) > 8.35 || Math.abs(z) > 10.85) return
+  if (Math.abs(x) > 2.95 && Math.abs(x) < 7.8 && [-3, 0, 3, 6].some((row) => Math.abs(z - row) < 1.05)) return
+  if (z < -9.95 || Math.hypot(x - roomNpc[0], z - roomNpc[2]) < 0.98) return
   if (Math.abs(x) < 5.4 && z < -7.35) {
     if (z <= -7.7) return 0.28
     if (Math.abs(x) < 1.8) return 0.18

@@ -1,0 +1,305 @@
+.research-deal {
+  color: #fff;
+  background: #050c2c;
+  scroll-margin-top: 84px;
+}
+
+.research-deal-stage {
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+  padding: clamp(36px, 7vw, 88px) 20px;
+  background: linear-gradient(155deg, #050a25 10%, #081447 75%, #12246b);
+}
+
+.research-deal-stage::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  opacity: var(--deal-glow, 0.75);
+  background: radial-gradient(ellipse 75% 56% at var(--glow-x, 50%) 108%, #c3d0ff, #456cff 30%, #1944db 53%, transparent 100%);
+  pointer-events: none;
+}
+
+.research-deal-inner {
+  width: min(100%, 880px);
+  margin-inline: auto;
+}
+
+.research-header {
+  margin-bottom: clamp(20px, 3vw, 32px);
+}
+
+.research-header p {
+  margin: 0 0 8px;
+  color: #aabaff;
+  font-size: 0.74rem;
+  font-weight: 750;
+  text-transform: uppercase;
+  letter-spacing: 0.16em;
+}
+
+.research-header h2 {
+  max-width: 25ch;
+  margin: 0;
+  font-size: clamp(1.85rem, 4.3vw, 3.2rem);
+  font-weight: 750;
+  line-height: 1.04;
+  letter-spacing: -0.04em;
+  text-wrap: balance;
+}
+
+.research-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  perspective: 1100px;
+}
+
+.research-slot {
+  min-width: 0;
+  display: grid;
+}
+
+.research-card {
+  --card-color: #fcfcff;
+  --card-ink: #121631;
+  --card-muted: #4b526b;
+  --card-accent: #1945dd;
+  --card-track: #e1e7fa;
+  --card-secondary: #687cc4;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 15px 19px;
+  border: 1px solid #fff5;
+  border-radius: 22px;
+  background: var(--card-color);
+  color: var(--card-ink);
+  box-shadow: 0 15px 36px #02072044;
+  transform-origin: center;
+}
+
+.research-card[data-featured] {
+  --card-color: #1639d9;
+  --card-ink: #fff;
+  --card-muted: #eef1ff;
+  --card-accent: #fff;
+  background: linear-gradient(135deg, #1836d3, #2755f3);
+}
+
+.research-card::before,
+.research-card::after {
+  content: '';
+  position: absolute;
+  pointer-events: none;
+}
+
+.research-card::before {
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(ellipse 100% 140% at right top, #6e92ff 5%, #345df5 47%, transparent 85%);
+  mix-blend-mode: multiply;
+  opacity: 0;
+}
+
+.research-card::after {
+  top: 6%;
+  bottom: 6%;
+  right: 0;
+  width: 12%;
+  border-radius: 0 22px 22px 0;
+  transform-origin: left;
+  background: linear-gradient(90deg, transparent, #9bb1ff 85%);
+  opacity: 0;
+}
+
+.research-slot:nth-child(even) .research-card::after {
+  left: 0;
+  right: auto;
+  border-radius: 22px 0 0 22px;
+  transform-origin: right;
+  background: linear-gradient(270deg, transparent, #9bb1ff 85%);
+}
+
+.research-card-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 6px;
+  color: var(--card-accent);
+  font-size: 0.7rem;
+  font-weight: 750;
+  letter-spacing: 0.14em;
+}
+
+.research-card-top svg {
+  box-sizing: content-box;
+  padding: 5px;
+  border-radius: 9px;
+  background: color-mix(in srgb, var(--card-accent) 13%, transparent);
+}
+
+.research-card h3 {
+  margin: 0;
+  font-size: clamp(1.12rem, 2.1vw, 1.48rem);
+  font-weight: 700;
+  line-height: 1.15;
+}
+
+.research-stat {
+  margin-top: 6px;
+  color: var(--card-accent);
+  font-size: clamp(1.55rem, 3.15vw, 2.15rem);
+  font-weight: 750;
+  line-height: 1.04;
+  letter-spacing: -0.035em;
+}
+
+.research-caption,
+.research-body {
+  margin: 5px 0 0;
+  color: var(--card-muted);
+  font-size: 0.81rem;
+  line-height: 1.43;
+}
+
+.research-body {
+  margin-block: auto 0;
+  padding-top: 10px;
+}
+
+.research-bars {
+  display: grid;
+  gap: 4px;
+  margin-top: 9px;
+}
+
+.research-bar {
+  display: grid;
+  grid-template-columns: 98px minmax(0, 1fr) 40px;
+  gap: 7px;
+  align-items: center;
+  font-size: 0.69rem;
+  color: var(--card-muted);
+}
+
+.research-bar-track,
+.research-bar-track span {
+  display: block;
+  height: 7px;
+  border-radius: 99px;
+}
+
+.research-bar-track {
+  background: var(--card-track);
+}
+
+.research-bar-track span {
+  background: var(--card-accent);
+  transform-origin: left center;
+}
+
+.research-bar:nth-child(2) .research-bar-track span {
+  background: var(--card-secondary);
+}
+
+.research-bar strong {
+  text-align: right;
+  color: var(--card-ink);
+}
+
+.research-note {
+  margin: 0;
+  color: var(--card-muted);
+  font-size: 0.66rem;
+}
+
+.research-flow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+  margin-top: 12px;
+  font-size: 0.69rem;
+  font-weight: 650;
+}
+
+.research-flow span {
+  padding: 4px 8px;
+  border: 1px solid #ffffff70;
+  border-radius: 30px;
+  background: #fff2;
+}
+
+.research-sources {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+  color: var(--card-accent);
+  font-size: 0.7rem;
+  line-height: 1.35;
+}
+
+.research-sources a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.research-sources a:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+}
+
+@media (max-width: 639px) {
+  .research-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .research-card {
+    padding: 15px;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .research-deal[data-deal-motion] .research-card:not(:focus-within) {
+    opacity: var(--deal-visible, 1);
+    pointer-events: var(--deal-pointer, auto);
+    transform: translate3d(var(--deal-x, 0), var(--deal-y, 0), 0)
+      rotateY(var(--deal-turn, 0deg)) rotateX(var(--deal-pitch, 0deg)) rotateZ(var(--deal-roll, 0deg));
+  }
+
+  .research-deal[data-deal-motion] .research-card:not(:focus-within)::before,
+  .research-deal[data-deal-motion] .research-card:not(:focus-within)::after {
+    opacity: var(--deal-light, 0);
+  }
+
+  .research-deal[data-deal-motion] .research-card::after {
+    transform: perspective(140px) rotateY(var(--deal-curl, 0deg));
+  }
+
+  .research-deal[data-deal-motion] .research-card:not(:focus-within) .research-bar-track span {
+    transform: scaleX(var(--deal-bar, 1));
+  }
+}
+
+@media (min-width: 760px) and (min-height: 850px) and (prefers-reduced-motion: no-preference) {
+  .research-deal[data-deal-motion] {
+    min-height: 215svh;
+  }
+
+  .research-deal[data-deal-motion] .research-deal-stage {
+    position: sticky;
+    top: 84px;
+    display: grid;
+    align-items: center;
+    min-height: calc(100svh - 84px);
+    padding-block: 26px;
+  }
+}

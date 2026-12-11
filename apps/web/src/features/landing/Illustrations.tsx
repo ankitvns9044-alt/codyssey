@@ -1,118 +1,4 @@
-export function MascotLogo({ className = 'w-9 h-9' }: { className?: string }) {
-  return (
-    <div
-      className={`relative inline-flex items-center justify-center transition-transform duration-300 ease-out hover:[transform:perspective(260px)_rotateX(10deg)_rotateY(-12deg)_scale(1.06)] ${className}`}
-      style={{ transformStyle: 'preserve-3d' }}
-    >
-      <svg
-        viewBox="0 0 68 68"
-        className="h-full w-full drop-shadow-[0_4px_4px_rgba(17,17,17,0.22)]"
-        fill="none"
-        xmlns="http://www.w3.org/2000/svg"
-      >
-        <defs>
-          <linearGradient id="cubeTop3D" x1="16" y1="8" x2="50" y2="30" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stopColor="#FFE08C" />
-            <stop offset="55%" stopColor="#FDB94E" />
-            <stop offset="100%" stopColor="#E69828" />
-          </linearGradient>
-          <linearGradient id="cubeMint3D" x1="10" y1="22" x2="31" y2="44" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stopColor="#BDF5D2" />
-            <stop offset="60%" stopColor="#9EE5B8" />
-            <stop offset="100%" stopColor="#72C994" />
-          </linearGradient>
-          <linearGradient id="cubeLav3D" x1="14" y1="36" x2="32" y2="57" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stopColor="#E2D0FD" />
-            <stop offset="60%" stopColor="#CBB2FA" />
-            <stop offset="100%" stopColor="#A383E3" />
-          </linearGradient>
-          <linearGradient id="cubeCoral3D" x1="34" y1="26" x2="56" y2="56" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stopColor="#FF9B91" />
-            <stop offset="55%" stopColor="#FF786C" />
-            <stop offset="100%" stopColor="#E05246" />
-          </linearGradient>
-        </defs>
-
-        {/* 3D Extruded Back Depth Layer */}
-        <path
-          d="M55 23.2L36.3 12.4C35.2 11.8 33.8 11.8 32.7 12.4L14 23.2C12.9 23.8 12.3 25 12.3 26.3V46.2C12.3 47.5 12.9 48.7 14 49.3L32.7 60.1C33.8 60.7 35.2 60.7 36.3 60.1L55 49.3C56.1 48.7 56.7 47.5 56.7 46.2V30.6C56.7 29.2 55.3 28.2 54 28.9L37 38.5C36.1 39 35.5 40 35.5 41V59.5"
-          fill="#111111"
-          stroke="#111111"
-          strokeWidth="4.2"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          opacity="0.92"
-        />
-
-        {/* Inner 'C' Recess Shadow */}
-        <path
-          d="M32 32.5L51.5 22L53.5 26.5L35 37L32 32.5Z"
-          fill="#E5D6C8"
-          stroke="#111111"
-          strokeWidth="1.5"
-          strokeLinejoin="round"
-        />
-
-        {/* Top Amber 3D Facet */}
-        <path
-          d="M32 7.5L51.5 18.7C52.8 19.4 52.8 21.2 51.5 22L34.5 31.6C33 32.4 31 32.4 29.5 31.6L12.5 22C11.2 21.2 11.2 19.4 12.5 18.7L32 7.5Z"
-          fill="url(#cubeTop3D)"
-        />
-        {/* Top Facet Specular Highlight */}
-        <path
-          d="M15.5 19.5L31.5 10.3C32 10 32.6 10 33.1 10.3L48.5 19.2"
-          stroke="#FFF5D6"
-          strokeWidth="1.8"
-          strokeLinecap="round"
-          opacity="0.8"
-        />
-
-        {/* Left Mint 3D Facet */}
-        <path d="M11 22.8L29.5 33.2L11 43.8V22.8Z" fill="url(#cubeMint3D)" />
-        <path d="M13 25.5V40.5" stroke="#E4FCEB" strokeWidth="1.5" strokeLinecap="round" opacity="0.7" />
-
-        {/* Bottom-Left Lavender 3D Facet */}
-        <path d="M12.5 45.2L31 34.8V56.2L12.5 45.2Z" fill="url(#cubeLav3D)" />
-
-        {/* Right-Bottom Coral 3D Facet */}
-        <path
-          d="M35.5 34.5L52 25.2C53.2 24.5 54 25.4 54 26.8V44.2C54 45.6 53.2 46.8 52 47.5L35.5 56.8C34.2 57.5 33.5 56.6 33.5 55.2V37.2C33.5 35.8 34.2 35.2 35.5 34.5Z"
-          fill="url(#cubeCoral3D)"
-        />
-        {/* Coral Inner Rim Highlight */}
-        <path
-          d="M36 36.8L51.5 28.1"
-          stroke="#FFD2CE"
-          strokeWidth="1.6"
-          strokeLinecap="round"
-          opacity="0.75"
-        />
-
-        {/* Thick Isometric Outer Hexagon & Open 'C' Inner Strokes */}
-        <path
-          d="M52.5 20.2L33.8 9.4C32.7 8.8 31.3 8.8 30.2 9.4L11.5 20.2C10.4 20.8 9.8 22 9.8 23.3V43.2C9.8 44.5 10.4 45.7 11.5 46.3L30.2 57.1C31.3 57.7 32.7 57.7 33.8 57.1L52.5 46.3C53.6 45.7 54.2 44.5 54.2 43.2V27.6C54.2 26.2 52.8 25.2 51.5 25.9L34.5 35.5C33.6 36 33 37 33 38V56.5"
-          stroke="#111111"
-          strokeWidth="4.2"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
-        <path
-          d="M11 21.5L30.5 32.5C31.5 33 32.8 33 33.8 32.5L52.2 21.8"
-          stroke="#111111"
-          strokeWidth="4.2"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
-        <path
-          d="M11 45L31 33.5"
-          stroke="#111111"
-          strokeWidth="4.2"
-          strokeLinecap="round"
-        />
-      </svg>
-    </div>
-  )
-}
+import { BrandLogo } from '../../components/ui/BrandLogo'
 
 export function VoxelBuddy({ className = 'w-10 h-10' }: { className?: string }) {
   return (
@@ -573,7 +459,7 @@ export function CertificateCardIllustration() {
       <div className="rounded-xl border-2 border-dashed border-[#D9AE63] bg-[#FFF8EE] p-5 sm:p-6">
         <div className="flex items-center justify-between gap-4 border-b border-[#E5D3B3] pb-4">
           <div className="flex items-center gap-2.5">
-            <MascotLogo className="w-8 h-8" />
+            <BrandLogo size={32} />
             <div>
               <div className="font-display text-sm font-black tracking-tight">CODYSSEY</div>
               <div className="text-[9px] font-extrabold uppercase tracking-[0.16em] text-[#684D30]">

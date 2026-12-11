@@ -1,80 +1,7 @@
-import { useState } from 'react'
-import { Layers, Terminal, Sparkles, GitBranch, Check, Plane } from 'lucide-react'
-import { motion, AnimatePresence } from 'motion/react'
-import {
-  Classroom3DIllustration,
-  MacBookTerminalIllustration,
-  ReverseClassroomIllustration,
-  CodeBattleIllustration,
-} from './Illustrations'
+import { Check, Plane } from 'lucide-react'
 import { Reveal, SpotlightCard } from './SmoothMotion'
 
 export function TrackAndJourney() {
-  const [selectedTrack, setSelectedTrack] = useState<string>('all')
-
-  const tracks = [
-    {
-      id: 'mern',
-      num: '01',
-      label: 'Full-Stack',
-      title: 'Full-stack development',
-      desc: 'Build responsive pages, connect them to APIs and data, then bring the pieces together in a small MERN application.',
-      pills: ['REACT', 'APIS', 'MONGODB'],
-      outcome: 'OUTCOME · CONNECT A MERN APP END TO END',
-      bg: 'bg-[#fff4dd]',
-      iconBg: 'bg-[#ffc96d]',
-      spotlight: 'rgba(255, 201, 109, 0.35)',
-      Icon: Layers,
-    },
-    {
-      id: 'dsa',
-      num: '02',
-      label: 'Java DSA',
-      title: 'DSA & problem solving in Java',
-      desc: 'Practise core interview patterns in Java with worked traces, coding exercises, edge cases and complexity checks.',
-      pills: ['JAVA', 'ARRAYS', 'TREES & GRAPHS'],
-      outcome: 'OUTCOME · SOLVE AND EXPLAIN CORE PATTERNS',
-      bg: 'bg-[#e3f9ec]',
-      iconBg: 'bg-[#86efac]',
-      spotlight: 'rgba(134, 239, 172, 0.35)',
-      Icon: Terminal,
-    },
-    {
-      id: 'genai',
-      num: '03',
-      label: 'Python GenAI',
-      title: 'Generative AI in Python',
-      desc: 'Prototype and evaluate a document-grounded helpdesk with offline exercises. Try a live LangChain model call as an optional extension.',
-      pills: ['PYTHON', 'RAG', 'AGENTS + TOOLS', 'EVALUATION'],
-      outcome: 'OUTCOME · PROTOTYPE AND EVALUATE A GENAI WORKFLOW',
-      bg: 'bg-[#f3e8ff]',
-      iconBg: 'bg-[#d8b4fe]',
-      spotlight: 'rgba(216, 180, 254, 0.35)',
-      Icon: Sparkles,
-    },
-    {
-      id: 'sysdesign',
-      num: '04',
-      label: 'System Design',
-      title: 'System design & teamwork',
-      desc: 'Scope requirements, shape APIs and data, and compare scaling and reliability choices for a product.',
-      pills: ['TRADE-OFFS', 'APIS + DATA', 'RELIABILITY'],
-      outcome: 'OUTCOME · EXPLAIN A DESIGN WITH TRADE-OFFS',
-      bg: 'bg-[#e0ecff]',
-      iconBg: 'bg-[#93c5fd]',
-      spotlight: 'rgba(147, 197, 253, 0.35)',
-      Icon: GitBranch,
-    },
-  ]
-
-  const filterTabs = [
-    { id: 'all', label: 'All Tracks' },
-    ...tracks.map((t) => ({ id: t.id, label: t.label })),
-  ]
-
-  const visibleTracks =
-    selectedTrack === 'all' ? tracks : tracks.filter((t) => t.id === selectedTrack)
-
   const journeySteps = [
     {
       num: '01',
@@ -83,7 +10,14 @@ export function TrackAndJourney() {
       body: 'Meet your cohort in a real 3D campus. Walk into the live classroom, see concepts explained on the board, and learn together instead of studying alone.',
       pill: 'Live 3D campus · mentor-led',
       align: 'left' as const,
-      renderVisual: () => <Classroom3DIllustration />,
+      renderVisual: () => (
+        <img
+          src={`${import.meta.env.BASE_URL}roadmap/world-1-classroom.jpg`}
+          alt="World 1 Learn: AI Classroom"
+          className="h-full w-full object-cover"
+          loading="lazy"
+        />
+      ),
     },
     {
       num: '02',
@@ -92,7 +26,14 @@ export function TrackAndJourney() {
       body: 'Jump straight into cloud sandboxes with a clean terminal workflow. Branch code, run integration tests, debug APIs, and get unstuck with Prof. Molt.',
       pill: 'MacBook terminal · live tests',
       align: 'right' as const,
-      renderVisual: () => <MacBookTerminalIllustration />,
+      renderVisual: () => (
+        <img
+          src={`${import.meta.env.BASE_URL}roadmap/world-2-virtual-lab.jpg`}
+          alt="World 2 Practice: Virtual Lab"
+          className="h-full w-full object-cover"
+          loading="lazy"
+        />
+      ),
     },
     {
       num: '03',
@@ -101,7 +42,14 @@ export function TrackAndJourney() {
       body: 'In our reverse classroom sessions, you walk the cohort through your architecture and PRs. Teaching it back cements the mental model for real interviews.',
       pill: 'Peer-led · 1-on-1 feedback',
       align: 'left' as const,
-      renderVisual: () => <ReverseClassroomIllustration />,
+      renderVisual: () => (
+        <img
+          src={`${import.meta.env.BASE_URL}roadmap/world-3-reverse-classroom.jpg`}
+          alt="World 3 Teach: Reverse Classroom"
+          className="h-full w-full object-cover"
+          loading="lazy"
+        />
+      ),
     },
     {
       num: '04',
@@ -110,120 +58,19 @@ export function TrackAndJourney() {
       body: 'Put your DSA and full-stack speed to the test in timed team battles. Watch test cases turn green live, climb the XP leaderboard, and win rewards.',
       pill: 'Timed sprints · cohort XP',
       align: 'right' as const,
-      renderVisual: () => <CodeBattleIllustration />,
+      renderVisual: () => (
+        <img
+          src={`${import.meta.env.BASE_URL}roadmap/world-4-code-battle.jpg`}
+          alt="World 4 Compete: Code Battle Arena"
+          className="h-full w-full object-cover"
+          loading="lazy"
+        />
+      ),
     },
   ]
 
   return (
     <>
-      {/* 6. The SDE Track (bg-[var(--bg-peach)]) */}
-      <section id="sde-track" className="bg-[var(--bg-peach)] py-20 px-4 sm:px-6">
-        <div className="mx-auto max-w-6xl">
-          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
-            <Reveal className="max-w-2xl">
-              <p className="text-xs font-black uppercase tracking-[0.17em] text-[#ff5a5f]">
-                THE SDE TRACK
-              </p>
-              <h2 className="font-display mt-3 text-3xl sm:text-5xl font-bold tracking-tight leading-[1.12] text-[#111]">
-                Build the skills teams expect from a junior engineer.
-              </h2>
-              <p className="mt-4 text-base sm:text-lg text-[#111]/70">
-                Follow one connected curriculum across full-stack development, DSA, GenAI and system design, alongside the habits of working on a real team.
-              </p>
-            </Reveal>
-
-            {/* 21st.dev + SmoothUI Sliding Pill Track Filter */}
-            <div className="inline-flex flex-wrap items-center gap-1 rounded-2xl border-2 border-[#30251d] bg-[#fffaf4] p-1.5 shadow-[0_3px_0_#30251d] self-start lg:self-end">
-              {filterTabs.map((tab) => {
-                const isActive = selectedTrack === tab.id
-                return (
-                  <button
-                    key={tab.id}
-                    type="button"
-                    onClick={() => setSelectedTrack(tab.id)}
-                    className={`relative rounded-xl px-3 py-1.5 text-xs font-extrabold transition-colors ${
-                      isActive ? 'text-[#111]' : 'text-[#30251d]/70 hover:text-[#111]'
-                    }`}
-                  >
-                    {isActive && (
-                      <motion.span
-                        layoutId="trackFilterPill"
-                        transition={{ type: 'spring', stiffness: 360, damping: 28 }}
-                        className="absolute inset-0 rounded-xl border-[1.5px] border-[#111] bg-[#ffc96d] shadow-[0_2px_0_#111]"
-                      />
-                    )}
-                    <span className="relative z-10">{tab.label}</span>
-                  </button>
-                )
-              })}
-            </div>
-          </div>
-
-          <motion.div
-            layout
-            className={`mt-12 grid gap-7 ${
-              visibleTracks.length === 1 ? 'grid-cols-1 max-w-2xl' : 'grid-cols-1 md:grid-cols-2'
-            }`}
-          >
-            <AnimatePresence mode="popLayout">
-              {visibleTracks.map(({ id, num, title, desc, pills, outcome, bg, iconBg, spotlight, Icon }) => (
-                <motion.div
-                  key={id}
-                  layout
-                  initial={{ opacity: 0, scale: 0.96 }}
-                  animate={{ opacity: 1, scale: 1 }}
-                  exit={{ opacity: 0, scale: 0.96 }}
-                  transition={{ type: 'spring', stiffness: 280, damping: 24 }}
-                >
-                  <SpotlightCard
-                    spotlightColor={spotlight}
-                    className={`nb-card h-full rounded-3xl ${bg} p-7`}
-                  >
-                    {/* Top-right curved dot-matrix corner */}
-                    <div className="bg-dot-matrix pointer-events-none absolute top-0 right-0 h-28 w-28 rounded-bl-[64px] border-b border-l border-[#111]/10" />
-                    <span className="absolute top-5 right-5 rounded-full border-[1.5px] border-[#111] bg-white px-3 py-1 text-xs font-black text-[#111]">
-                      {num}
-                    </span>
-
-                    {/* Top-left square icon */}
-                    <div className={`flex h-12 w-12 items-center justify-center rounded-2xl border-2 border-[#111] ${iconBg}`}>
-                      <Icon className="h-6 w-6 text-[#111]" />
-                    </div>
-
-                    <h3 className="font-display mt-6 text-2xl font-bold text-[#111]">{title}</h3>
-                    <p className="mt-2.5 text-sm sm:text-base leading-relaxed text-[#111]/75 max-w-md">
-                      {desc}
-                    </p>
-
-                    {/* Uppercase Tech Pills */}
-                    <div className="mt-5 flex flex-wrap gap-2">
-                      {pills.map((p) => (
-                        <span
-                          key={p}
-                          className="rounded-lg border border-[#111]/25 bg-white/80 px-2.5 py-1 text-[10px] font-black uppercase tracking-[0.12em] text-[#111]"
-                        >
-                          {p}
-                        </span>
-                      ))}
-                    </div>
-
-                    {/* Dashed Divider & Outcome */}
-                    <div className="mt-6 border-t-2 border-dashed border-[#111]/15 pt-4 pr-10">
-                      <span className="text-[11px] font-black uppercase tracking-[0.12em] text-[#111]/70">
-                        {outcome}
-                      </span>
-                    </div>
-
-                    {/* Faint watermark icon bottom-right */}
-                    <Icon className="pointer-events-none absolute -bottom-3 -right-3 h-24 w-24 text-[#111]/[0.06]" />
-                  </SpotlightCard>
-                </motion.div>
-              ))}
-            </AnimatePresence>
-          </motion.div>
-        </div>
-      </section>
-
       {/* 7. Your Learning Journey (#how-it-works, #fff8f0) - Unified max-w-6xl */}
       <section
         id="how-it-works"
@@ -311,8 +158,8 @@ export function TrackAndJourney() {
                       isRight ? 'lg:order-2' : 'lg:order-1'
                     }`}
                   >
-                    <SpotlightCard className="nb-card rounded-3xl bg-white">
-                      <div className="aspect-[15/10] w-full">{item.renderVisual()}</div>
+                    <SpotlightCard className="nb-card overflow-hidden rounded-3xl bg-white">
+                      <div className="aspect-square w-full">{item.renderVisual()}</div>
                     </SpotlightCard>
                   </div>
 

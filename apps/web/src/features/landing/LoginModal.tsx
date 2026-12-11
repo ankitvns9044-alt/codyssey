@@ -2,7 +2,7 @@ import { useState, type FormEvent } from 'react'
 import { ArrowRight, Lock, Mail, Sparkles, User, X } from 'lucide-react'
 import { motion, AnimatePresence } from 'motion/react'
 import { authService } from '../edu/services/authService'
-import { MascotLogo } from './Illustrations'
+import { BrandLogo } from '../../components/ui/BrandLogo'
 
 export function LoginModal({
   open,
@@ -85,7 +85,7 @@ export function LoginModal({
             </button>
 
             <div className="flex items-center gap-3">
-              <MascotLogo className="w-10 h-10" />
+              <BrandLogo />
               <div>
                 <div className="font-display text-xl font-black tracking-tight">CODYSSEY</div>
                 <div className="text-[10px] font-bold text-[#14532d]">Demo Campus Access</div>
