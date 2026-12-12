@@ -2,8 +2,8 @@ services:
   - type: web
     name: codyssey-sandbox
     runtime: docker
-    dockerfilePath: ./services/sandbox/Dockerfile
-    dockerContext: ./services/sandbox
+    rootDir: services/sandbox
+    dockerfilePath: Dockerfile
     plan: free
     healthCheckPath: /health
     envVars:
@@ -13,8 +13,8 @@ services:
   - type: web
     name: codyssey-labs-api
     runtime: docker
-    dockerfilePath: ./services/labs-api/Dockerfile
-    dockerContext: ./services/labs-api
+    rootDir: services/labs-api
+    dockerfilePath: Dockerfile
     plan: free
     healthCheckPath: /health
     envVars:
@@ -44,8 +44,8 @@ services:
   - type: web
     name: codyssey-learning-api
     runtime: docker
-    dockerfilePath: ./services/api/Dockerfile
-    dockerContext: ./services/api
+    rootDir: services/api
+    dockerfilePath: Dockerfile
     plan: free
     healthCheckPath: /health
     envVars:
