@@ -1,8 +1,10 @@
 import { useState } from 'react'
+import { BrandLogo } from '../../components/ui/BrandLogo'
 import { navigateCampusUrl } from '../edu/campusRouter'
 import { Navbar } from './Navbar'
 import { HeroAndAtAGlance } from './HeroAndAtAGlance'
 import { CampusAndWhyLearn } from './CampusAndWhyLearn'
+import { ResearchJourney } from './ResearchJourney'
 import { TrackAndJourney } from './TrackAndJourney'
 import { RewardsAndMethod } from './RewardsAndMethod'
 import { PricingFaqFooter } from './PricingFaqFooter'
@@ -38,6 +40,7 @@ export default function LandingPage() {
       <main>
         <HeroAndAtAGlance />
         <CampusAndWhyLearn />
+        <ResearchJourney />
         <TrackAndJourney />
         <RewardsAndMethod />
         <PricingFaqFooter />
@@ -53,10 +56,11 @@ export default function LandingPage() {
         serifFamily='"Inter", system-ui, sans-serif'
         wordmark="CODYSSEY"
         brand="CODYSSEY"
+        brandLogo={<BrandLogo size={44} />}
         blurb="Learn software engineering in a 3D campus. Live mentor classes, Astra AI Mentor, and cohort sprints."
         tagline="Explore. Learn. Build. Master."
         actions={[
-          { label: 'Explore SDE Track', href: '#sde-track', icon: 'bolt', variant: 'outline' },
+          { label: 'Learning Journey', href: '#how-it-works', icon: 'bolt', variant: 'outline' },
           { label: 'Enter 3D Campus', icon: 'plane', variant: 'solid', onClick: openCampus },
         ]}
         crew={[
@@ -71,15 +75,6 @@ export default function LandingPage() {
         doodleCount={12}
         columns={[
           {
-            title: 'SDE Track',
-            links: [
-              { label: 'Full-Stack MERN', href: '#sde-track' },
-              { label: 'Java DSA', href: '#sde-track' },
-              { label: 'Python GenAI', href: '#sde-track' },
-              { label: 'System Design', href: '#sde-track' },
-            ],
-          },
-          {
             title: '3D Campus',
             links: [
               { label: 'Launch 3D World', href: '/campus' },
@@ -89,20 +84,11 @@ export default function LandingPage() {
             ],
           },
           {
-            title: 'Guides',
-            links: [
-              { label: 'MERN Roadmap', href: '#sde-track' },
-              { label: 'Java DSA Roadmap', href: '#sde-track' },
-              { label: 'RAG in Python', href: '#sde-track' },
-              { label: 'Interview Prep', href: '#sde-track' },
-            ],
-          },
-          {
             title: 'Connect',
             links: [
-              { label: 'WhatsApp', href: 'https://wa.me/919035581380' },
+              { label: 'WhatsApp', href: 'https://wa.me/916009954997' },
               { label: 'Instagram', href: 'https://instagram.com' },
-              { label: 'replymybugs@gmail.com', href: 'mailto:replymybugs@gmail.com' },
+              { label: 'replymycodyssey@gmail.com', href: 'mailto:replymycodyssey@gmail.com' },
             ],
           },
         ]}
@@ -112,7 +98,7 @@ export default function LandingPage() {
           { label: 'Contact', href: '#contact' },
         ]}
         socials={[
-          { label: 'WhatsApp', href: 'https://wa.me/919035581380' },
+          { label: 'WhatsApp', href: 'https://wa.me/916009954997' },
           { label: 'Instagram', href: 'https://instagram.com' },
         ]}
       />

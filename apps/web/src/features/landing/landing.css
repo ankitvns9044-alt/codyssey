@@ -1,8 +1,6 @@
-@import "tailwindcss";
-
 :root {
-  --bg-peach: #f7e2d4;
-  --bg-program: #fff8f0;
+  --bg-peach: #f9e9dc;
+  --bg-program: #fffbf6;
   --peach-strong: #f3d5c5;
   --brand-coral: #ff5a5f;
   --brand-coral-2: #ff7a70;
@@ -23,7 +21,7 @@
   color: var(--ink);
   font-family: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   -webkit-font-smoothing: antialiased;
-  overflow-x: hidden;
+  overflow-x: clip;
 }
 
 .font-display {
@@ -32,13 +30,13 @@
 
 /* Neo-brutalist shadows & borders */
 .nb-card {
-  border: 2px solid #111111;
-  box-shadow: 0 6px 0 #111111;
+  border: 1.5px solid #352821;
+  box-shadow: 0 4px 0 #352821, 0 12px 24px #42261711;
 }
 
 .nb-card-sm {
-  border: 2px solid #111111;
-  box-shadow: 0 4px 0 #111111;
+  border: 1.5px solid #352821;
+  box-shadow: 0 3px 0 #352821, 0 8px 16px #42261713;
 }
 
 .nb-card-hover {
@@ -47,13 +45,13 @@
 
 .nb-card-hover:hover {
   transform: translateY(-4px);
-  box-shadow: 0 9px 0 #111111;
+  box-shadow: 0 7px 0 #352821, 0 14px 28px #4226171a;
 }
 
 .nb-btn-coral {
   background-color: #ff675f;
   color: #111111;
-  border: 2px solid #111111;
+  border: 1.5px solid #352821;
   box-shadow: 0 5px 0 #111111;
   transition: transform 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
 }
@@ -87,4 +85,49 @@
 /* Curved perspective gallery strip */
 .perspective-strip {
   perspective: 1200px;
+}
+
+.landing-nav-shell {
+  border: 1px solid #65402d30;
+  background: #fffbf5f2;
+  box-shadow: 0 10px 26px #41281e14;
+  backdrop-filter: blur(16px);
+}
+
+.landing-hero {
+  background:
+    radial-gradient(ellipse at 83% 36%, #f4c6b37a, transparent 45%),
+    radial-gradient(ellipse at 57% 66%, #ffdfab85, transparent 56%),
+    linear-gradient(175deg, #fff7ed, var(--bg-peach) 86%);
+}
+
+.landing-hero h1 span {
+  color: #a83730;
+}
+
+.landing-primary-cta {
+  color: #fff9f2;
+  background: #1d2034;
+  box-shadow: 0 5px 0 #38394735;
+  transition: background 150ms ease;
+}
+
+.landing-primary-cta:hover {
+  background: #343950;
+}
+
+.landing-hero-preview {
+  border: 1px solid #49332240;
+  box-shadow: 0 22px 50px #54332629, 0 4px 0 #432a1c26;
+}
+
+.landing-program-strip {
+  background: #633d2a20;
+  border: 1px solid #633d2a20;
+  box-shadow: 0 10px 28px #52301d0d;
+}
+
+.landing-root :is(a, button):focus-visible {
+  outline: 2px solid #4756c4;
+  outline-offset: 3px;
 }

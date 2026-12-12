@@ -6,7 +6,8 @@ import type { Group } from 'three'
 import { campus } from '../config/campus'
 import type { Point3 } from '../config/types'
 import { actionPoint, nearbyAction, roomCeiling, type SceneId } from '../interactions/districtScenes'
-import { Avatar } from './Avatar'
+import { VoxelAvatar } from './VoxelAvatar'
+import { useCampusStore } from '../../state/useCampusStore'
 import { initialMotion, playerConfig, relativeDirection, stepMotion, type FloorQuery } from './gameplayPhysics'
 import { turn, type LookSettings } from './lookInput'
 import { walkableHeight } from './traversal'
@@ -33,6 +34,7 @@ export function WalkingPlayer({ start, reducedMotion, onPosition, paused, height
   seated?: Point3 | null
 }) {
   const canvas = useThree((state) => state.gl.domElement)
+  const selectedAvatar = useCampusStore((state) => state.selectedAvatar)
   const player = useRef<Group>(null)
   const body = useRef(initialMotion(start))
   const initialTarget = nearbyAction(scene, start)
@@ -114,7 +116,6 @@ export function WalkingPlayer({ start, reducedMotion, onPosition, paused, height
       player.current.position.set(state.x, state.y, state.z)
       player.current.rotation.y = yaw + Math.PI
       player.current.scale.y = state.crouching ? 0.72 : 1
-      player.current.visible = view.settings.third
     }
 
     const setEye = seated ? 1.18 : state.crouching ? playerConfig.crouchEye : playerConfig.eye
@@ -138,6 +139,9 @@ export function WalkingPlayer({ start, reducedMotion, onPosition, paused, height
       shoulder.current = safeFraction < shoulder.current || reducedMotion ? safeFraction
         : shoulder.current + (safeFraction - shoulder.current) * Math.min(1, delta * 8)
       camera.position.addScaledVector(offset, shoulder.current)
+    }
+    if (player.current) {
+      player.current.visible = view.settings.third && shoulder.current > 0.22
     }
     focus.copy(eye).addScaledVector(sight, 9)
     camera.lookAt(focus)
@@ -173,6 +177,6 @@ export function WalkingPlayer({ start, reducedMotion, onPosition, paused, height
 
   return <>
     <PerspectiveCamera makeDefault fov={view.settings.fov} near={0.065} far={260} />
-    <Avatar ref={player} at={start} yaw={campus.spawn.rotationY} color="#358a89" moving={moving} reduced={reducedMotion} />
+    <VoxelAvatar ref={player} avatarId={selectedAvatar} at={start} yaw={campus.spawn.rotationY} moving={moving} reduced={reducedMotion} />
   </>
 }

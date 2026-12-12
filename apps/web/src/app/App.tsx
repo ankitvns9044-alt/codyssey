@@ -6,12 +6,13 @@ import { CampusMinimap } from '../ui/minimap/CampusMinimap'
 import { WalkControls } from '../ui/hud/WalkControls'
 import { ActivityDialog } from '../ui/hud/ActivityDialog'
 import { campus } from '../world/config/campus'
-import { objectives } from '../world/interactions/districtScenes'
+import { objectives, roomExit, roomStation } from '../world/interactions/districtScenes'
 import { useCampusGame } from '../world/interactions/useCampusGame'
 import { graphicsPresets, isMotionReduced } from '../world/config/graphics'
 import { useReducedMotion } from '../world/config/useReducedMotion'
 import { RenderBoundary } from './RenderBoundary'
 import { GameplaySettings } from '../ui/hud/GameplaySettings'
+import { AvatarSelectorModal } from '../ui/hud/AvatarSelectorModal'
 import { defaultLook, readLook, requestViewLock, saveLook, unlockView, type LookSettings } from '../world/player/lookInput'
 import { isDashboardRoute, isLandingRoute } from '../features/edu/campusRouter'
 import { ReverseClassroomInWorldBar } from '../features/edu/components/ReverseClassroomInWorldBar'
@@ -22,6 +23,7 @@ const MENTOR_GREETING = 'Hi! Ready to explore? Come talk with me.'
 
 const WorldViewport = lazy(() => import('../world/scene/WorldViewport'))
 const StudentDashboard = lazy(() => import('../features/edu/components/StudentDashboard'))
+const AIClassroom = lazy(() => import('../features/ai-classroom/App'))
 const LandingPage = lazy(() => import('../features/landing/LandingPage'))
 
 function ViewportError({ onRetry, message }: { onRetry: () => void; message: string }) {
@@ -36,6 +38,10 @@ function ViewportError({ onRetry, message }: { onRetry: () => void; message: str
 function Viewport({ onRetry }: { onRetry: () => void }) {
   const target = useCampusStore((state) => state.cameraTarget)
   const preset = useCampusStore((state) => state.graphicsPreset)
+  const selectedAvatar = useCampusStore((state) => state.selectedAvatar)
+  const avatarPickerOpen = useCampusStore((state) => state.avatarPickerOpen)
+  const setSelectedAvatar = useCampusStore((state) => state.setSelectedAvatar)
+  const setAvatarPickerOpen = useCampusStore((state) => state.setAvatarPickerOpen)
   const settings = graphicsPresets[preset]
   const systemMotion = useReducedMotion()
   const [status, setStatus] = useState<'loading' | 'ready' | 'lost'>('loading')
@@ -51,7 +57,7 @@ function Viewport({ onRetry }: { onRetry: () => void }) {
   const setBoardEditorOpen = useCampusStore((s) => s.setBoardEditorOpen)
   const mentorNearby = useCampusStore((s) => s.mentorNearby)
   const mentorSpeaking = useCampusStore((s) => s.mentorSpeaking)
-  const showMentorPop = Boolean(walk && status === 'ready' && !loading && !activity && !panel && scene === 'campus' && mentorNearby)
+  const showMentorPop = Boolean(walk && status === 'ready' && !loading && !activity && !panel && scene === 'campus' && !avatarPickerOpen && mentorNearby)
 
   useEffect(() => {
     if (!showMentorPop) return
@@ -74,7 +80,7 @@ function Viewport({ onRetry }: { onRetry: () => void }) {
   const objective = next?.id
   useEffect(() => { useCampusStore.setState({ objective }) }, [objective])
   const onInteractKey = useEffectEvent((event: KeyboardEvent) => {
-    if (status !== 'ready' || event.repeat || activity || loading ||
+    if (status !== 'ready' || event.repeat || activity || loading || avatarPickerOpen ||
       (event.target instanceof HTMLElement && event.target.closest('select, input, textarea, dialog, [contenteditable]'))) return
     const key = event.key.toLowerCase()
     if (key === 'escape' && panel) { closePanel(); return }
@@ -105,13 +111,13 @@ function Viewport({ onRetry }: { onRetry: () => void }) {
     >
       <Suspense>
         <WorldViewport target={target} settings={settings} onReady={onReady} onContextLost={onContextLost}
-          walk={status === 'lost' ? null : walk} scene={scene} paused={loading || !!activity || !!panel || boardEditorOpen}
+          walk={status === 'lost' ? null : walk} scene={scene} paused={loading || !!activity || !!panel || boardEditorOpen || avatarPickerOpen}
           reducedMotion={reducedMotion} onPosition={game.onPosition} seated={game.seated} view={{
             settings: look, onLock: setLock, onActivate: game.interact,
           }} />
       </Suspense>
-      {walk && status === 'ready' && !loading && !activity && !panel && <span className="crosshair" aria-hidden="true" />}
-      {status === 'ready' && !loading && !activity && !panel && (
+      {walk && status === 'ready' && !loading && !activity && !panel && !avatarPickerOpen && !boardEditorOpen && <span className="crosshair" aria-hidden="true" />}
+      {status === 'ready' && !loading && !activity && !panel && !avatarPickerOpen && !boardEditorOpen && (
         <div className="walk-overlay">
           {walk ? <>
             {scene === 'campus' ? <>
@@ -145,10 +151,15 @@ function Viewport({ onRetry }: { onRetry: () => void }) {
                 <option value="guide">Hikari · South Gate</option>
                 <option value="west-bridge">West bridge approach</option><option value="east-bridge">East bridge approach</option>
               </select></label>
-            </> : (
+            </> : <>
+              {!lock && <button className="mouse-resume" type="button" onClick={resume}>Resume mouse look</button>}
+              <button type="button" onClick={() => game.start(roomStation)}>Go to station</button>
+              <button type="button" onClick={() => game.start(roomExit)}>Go to exit</button>
+              <button type="button" onClick={() => game.exitRoom(false)}>Exit to campus</button>
+              <button type="button" onClick={() => game.exitRoom(true)}>Return to spawn</button>
               <button type="button" onClick={() => { unlockView(); setBoardEditorOpen(true) }}>Edit Board</button>
-            )}
-            {scene === 'campus' && action && (
+            </>}
+            {action && (
               <button type="button" className="action-button" onClick={() => { game.interact(); focus.current?.focus() }}>
                 {action.label} <kbd>E</kbd>
               </button>
@@ -229,7 +240,7 @@ function Viewport({ onRetry }: { onRetry: () => void }) {
           }}
         />
       )}
-      {walk && status === 'ready' && !loading && !activity && !panel && !boardEditorOpen && scene === 'teach' && (
+      {walk && status === 'ready' && !loading && !activity && !panel && !boardEditorOpen && !avatarPickerOpen && scene === 'teach' && (
         <ReverseClassroomInWorldBar onOpenFullStudio={() => {
           unlockView()
           game.openStationActivity()
@@ -237,6 +248,22 @@ function Viewport({ onRetry }: { onRetry: () => void }) {
       )}
       {status === 'loading' && <p className="viewport-message" role="status">Loading 3D view…</p>}
       {status === 'lost' && <ViewportError message="The browser lost the 3D view." onRetry={onRetry} />}
+      {avatarPickerOpen && (
+        <AvatarSelectorModal
+          initialAvatar={selectedAvatar}
+          reducedMotion={reducedMotion}
+          onConfirm={(avatarId) => {
+            setSelectedAvatar(avatarId)
+            setAvatarPickerOpen(false)
+            if (!look.third) changeLook({ ...look, third: true })
+            focus.current?.focus()
+          }}
+          onCancel={() => {
+            setAvatarPickerOpen(false)
+            focus.current?.focus()
+          }}
+        />
+      )}
     </div>
   )
 }
@@ -262,6 +289,14 @@ export default function App() {
     return (
       <Suspense fallback={<div className="viewport-message" role="status">Loading CODYSSEY…</div>}>
         <LandingPage />
+      </Suspense>
+    )
+  }
+
+  if (pathname.replace(/\/+$/, '') === '/ai-classroom') {
+    return (
+      <Suspense fallback={<div className="viewport-message" role="status">Loading AI Classroom…</div>}>
+        <AIClassroom />
       </Suspense>
     )
   }

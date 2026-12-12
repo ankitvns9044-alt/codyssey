@@ -2,6 +2,33 @@
 
 **2026-12-11 · Stage 6.5 immersive gameplay ready for review**
 
+## Virtual Campus integration
+
+- Integrated the 3D campus from `ankitvns9044-alt/codyssey` at `62cac8c`, including the district interiors, plaza waterfall, wayfinding, seating, editable boards, updated mentor model and in-world Reverse Classroom. The model is the asset supplied by that GitHub revision.
+- Kept the existing avatar picker, station controls and dashboard return. The campus station links use the site's existing lessons, labs and arena panels. Adjusted two signposts to clear the walking routes.
+- The production build and 20 unit tests passed. Chrome with software WebGL verified entry from the dashboard, avatar selection, classroom entry, editing the board, returning to the campus and dashboard, and serving the mentor model. The mentor transcription route passed with a mocked speech provider. Hardware frame rates and live speech were outside this check.
+
+## Brand and dashboard
+
+- Added a shared transparent 3D mark to the landing navigation, login, footer, certificate preview, dashboard, campus HUD and AI Classroom, plus a favicon. Refined the landing hero and program cards, and refreshed the dashboard overview, navigation and light and dark surfaces.
+- The built-in image tool used the supplied artwork with the direction to isolate the existing four-panel emblem on transparent alpha, preserve its charcoal frame, angled opening, colors and bevels, and improve small-icon clarity without decoration. The web exports are in `apps/web/public/brand`.
+
+## AI Classroom
+
+- Integrated the supplied classroom as `/ai-classroom` with a dashboard entry, animated left-side illustration, course maps, video lessons, transcript and notes tools, assessments, and mastery history. The campus-based classroom keeps its existing destination. The local service runs on port 8000 and uses demo mode without provider keys.
+- The production build and both isolated backend tests passed. Chrome verified the landing page, dashboard dark theme, classroom navigation, left-hand illustration and live topic preview at 1280 px and 390 px. The campus HUD logo loaded successfully. Vite reports large chunks, including lazy-loaded diagram and editor assets.
+- Backend tests use a temporary database. The supplied archive's classroom database was restored after the original test fixture reset the default database, and every row was verified against the archive.
+
+## Landing page research
+
+- Added four linked research cards immediately before the airplane journey. The cards deal into a pinned grid on tall desktop viewports and rise into the normal reading order on smaller screens. The cards use shorter travel, softer scroll easing and a more compact grid. Reduced-motion mode shows the content immediately.
+- TypeScript and targeted lint passed. Chrome verified card order, staggered entry, pinning, viewport fit, source-link focus and the static reduced-motion layout at desktop and mobile viewport sizes.
+
+## Analytics dashboard
+
+- Recreated the supplied six-stage 3D learning journey with selectable wedges. The stages describe the curriculum. A separate 3D graph shows cumulative debugging solve rates, and the Analytics skyline uses recent recorded attempts over the last 84 days.
+- TypeScript and chart-specific lint passed. Chrome with SwiftShader passed interaction and layout checks at 1280 px and 390 px with a mocked debugging response. Physical-device frame rates were not measured. The existing dashboard loading effect still triggers the hook lint rule.
+
 ## Stage 6.5 immersive gameplay
 
 - Replaced the high orthographic walking camera with first-person perspective. Click to capture the mouse, drag when capture is unavailable, or look by dragging the right side on touch. The map and inspection views are separate from normal exploration. The third-person camera reuses the same input and player transform.

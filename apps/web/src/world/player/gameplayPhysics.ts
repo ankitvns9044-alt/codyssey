@@ -1,7 +1,7 @@
 import type { Point3 } from '../config/types'
 
 export const playerConfig = {
-  radius: 0.34, standingHeight: 1.8, eye: 1.65, crouchEye: 1.05, crouchHeight: 1.2,
+  radius: 0.56, standingHeight: 1.8, eye: 1.65, crouchEye: 1.05, crouchHeight: 1.2,
   walk: 2.35, sprint: 5.35, crouch: 1.12, acceleration: 16, braking: 21,
   gravity: 9.81, jumpHeight: 0.49, stepHeight: 0.29, snap: 0.18,
   step: 1 / 120, maxFrame: 0.067, pitchLimit: Math.PI * 0.483,

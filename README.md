@@ -19,6 +19,14 @@ From the repository root (`e:\codyssey`):
 .\dev.ps1
 ```
 
+The dashboard’s AI Classroom (`http://127.0.0.1:5173/ai-classroom`) uses the supplied FastAPI service on port 8000. Before first launch, install its dependencies into the Python environment used by the script.
+
+```powershell
+python -m pip install -r ".\AI classroom\backend\requirements.txt"
+```
+
+The classroom runs in demo mode without API keys. Its course progress is stored in the supplied classroom database under a browser-local learner ID.
+
 Or start each service individually in separate terminals:
 
 1. **Isolated Sandbox** (`http://127.0.0.1:8001`):

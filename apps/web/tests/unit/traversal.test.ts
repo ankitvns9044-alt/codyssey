@@ -1,5 +1,6 @@
 import { expect, it } from 'vitest'
 import { campus, pathPoints } from '../../src/world/config/campus'
+import { playerConfig } from '../../src/world/player/gameplayPhysics'
 import { walkableHeight, walkStep } from '../../src/world/player/traversal'
 
 it('has clear route centerlines, crossing decks and all four arrival points', () => {
@@ -11,7 +12,7 @@ it('has clear route centerlines, crossing decks and all four arrival points', ()
       for (let n = 0; n <= 40; n++) {
         const x = a[0] + (b[0] - a[0]) * n / 40
         const z = a[2] + (b[2] - a[2]) * n / 40
-        if (Math.hypot(x, z) <= campus.plaza.coreRadius + 0.4) continue
+        if (Math.hypot(x, z) <= campus.plaza.coreRadius + playerConfig.radius) continue
         expect(walkableHeight(x, z), `${route.from} → ${route.to} at ${x.toFixed(1)}, ${z.toFixed(1)}`).toBeDefined()
       }
     }

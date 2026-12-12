@@ -1,15 +1,17 @@
 import { Code2, Users, GraduationCap, CheckCircle2 } from 'lucide-react'
-import { motion } from 'motion/react'
-import { CampusStripCard } from './Illustrations'
+import { TiltedGridHero, type TiltedGridImage } from '@/components/ui/tilted-grid-hero'
 import { Reveal, SpotlightCard } from './SmoothMotion'
 
 export function CampusAndWhyLearn() {
-  const campusCards = [
-    { title: '3D Campus', accent: '#FFE9D2', variant: 'courtyard' as const, rot: -2, y: 8 },
-    { title: 'Live Class', accent: '#E8F7EE', variant: 'lecture' as const, rot: -1, y: 2 },
-    { title: 'Code Lab', accent: '#E6EEFF', variant: 'codelab' as const, rot: 0, y: 0 },
-    { title: 'Hackathon', accent: '#FFF1D6', variant: 'hackathon' as const, rot: 1, y: 2 },
-    { title: 'Mentor Lounge', accent: '#F3E8FF', variant: 'lounge' as const, rot: 2, y: 8 },
+  const campusTiles: TiltedGridImage[] = [
+    { src: `${import.meta.env.BASE_URL}gallery/gallery-1.jpg`, alt: 'World 1 Learn: AI Classroom' },
+    { src: `${import.meta.env.BASE_URL}gallery/gallery-2.jpg`, alt: 'World 4 Compete: Live Coding Battle' },
+    { src: `${import.meta.env.BASE_URL}gallery/gallery-3.jpg`, alt: 'World 1 Learn: Isometric Classroom' },
+    { src: `${import.meta.env.BASE_URL}gallery/gallery-4.jpg`, alt: 'World 3 Teach: Reverse Classroom' },
+    { src: `${import.meta.env.BASE_URL}gallery/gallery-5.jpg`, alt: 'World 4 Compete: Arena Leaderboard' },
+    { src: `${import.meta.env.BASE_URL}gallery/gallery-6.jpg`, alt: 'World 3 Teach: AI Students Classroom' },
+    { src: `${import.meta.env.BASE_URL}gallery/gallery-7.jpg`, alt: 'World 2 Practice: Virtual Lab' },
+    { src: `${import.meta.env.BASE_URL}gallery/gallery-8.jpg`, alt: 'World 2 Practice: AST & Runtime Lab' },
   ]
 
   const pillars = [
@@ -39,9 +41,18 @@ export function CampusAndWhyLearn() {
   return (
     <>
       {/* 4. Value Prop & Curved Campus Gallery (#fff8f0) */}
-      <section className="bg-[var(--bg-program)] py-20 px-4 sm:px-6 border-y border-[#30251d]/10 overflow-hidden">
-        <div className="mx-auto max-w-6xl">
-          <Reveal className="mx-auto max-w-3xl text-center">
+      <section className="bg-[var(--bg-program)] border-y border-[#30251d]/10 overflow-hidden">
+        <TiltedGridHero
+          images={campusTiles}
+          tileHeight={36}
+          aspectRatio={1.15}
+          axis={60}
+          curve={72}
+          fade={16}
+          speed={4.5}
+          className="mx-auto max-w-6xl h-[520px] sm:h-[580px] w-full px-4 sm:px-6 py-14 flex flex-col justify-between"
+        >
+          <Reveal className="relative z-10 mx-auto max-w-3xl text-center">
             <div className="inline-flex items-center gap-1.5 rounded-full border border-[#d9ae63] bg-[#fff0cf] px-3.5 py-1 text-[11px] font-black uppercase tracking-[0.14em] text-[#684d30]">
               ✨ A better way to learn together
             </div>
@@ -50,35 +61,16 @@ export function CampusAndWhyLearn() {
             </h2>
           </Reveal>
 
-          {/* 5-Image SmoothUI Interactive Perspective Strip */}
-          <div className="perspective-strip relative mt-12">
-            <div className="pointer-events-none absolute inset-y-0 left-0 z-20 w-8 sm:w-20 bg-gradient-to-r from-[#fff8f0] to-transparent" />
-            <div className="pointer-events-none absolute inset-y-0 right-0 z-20 w-8 sm:w-20 bg-gradient-to-l from-[#fff8f0] to-transparent" />
-            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4 items-center py-4">
-              {campusCards.map((c, idx) => (
-                <motion.div
-                  key={c.title}
-                  initial={{ opacity: 0, y: 24, rotate: c.rot }}
-                  whileInView={{ opacity: 1, y: c.y, rotate: c.rot }}
-                  viewport={{ once: true, amount: 0.2 }}
-                  whileHover={{ y: -8, scale: 1.06, rotate: 0, zIndex: 30 }}
-                  transition={{ type: 'spring', stiffness: 300, damping: 22, delay: idx * 0.05 }}
-                  className="relative aspect-[13/9] cursor-pointer"
-                >
-                  <CampusStripCard title={c.title} accent={c.accent} variant={c.variant} />
-                </motion.div>
-              ))}
-            </div>
-          </div>
-
-          <Reveal delay={0.1}>
-            <p className="mx-auto mt-10 max-w-2xl text-center text-base sm:text-lg font-medium text-[#111]/75">
+          <Reveal delay={0.1} className="relative z-10">
+            <p className="mx-auto max-w-2xl text-center text-base sm:text-lg font-medium text-[#111]/75">
               Get help when you need it, learn live with a mentor and put what you know to work with your cohort.
             </p>
           </Reveal>
+        </TiltedGridHero>
 
+        <div className="mx-auto max-w-6xl px-4 sm:px-6 pb-20">
           {/* 3-Column Feature Row with Top Hairline Divider */}
-          <div className="mt-12 grid grid-cols-1 md:grid-cols-3 gap-8 border-t border-[#30251d]/12 pt-10">
+          <div className="mt-4 grid grid-cols-1 md:grid-cols-3 gap-8 border-t border-[#30251d]/12 pt-10">
             {pillars.map((p, idx) => (
               <Reveal key={p.title} delay={idx * 0.08}>
                 <div className="flex items-center gap-2.5">

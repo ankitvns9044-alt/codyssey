@@ -4,6 +4,7 @@ import type { GraphicsPreset } from '../world/config/graphics'
 import type { CameraTarget } from '../world/interactions/cameraTargets'
 import type { DistrictId, Point3 } from '../world/config/types'
 import type { ObjectiveId, SceneId } from '../world/interactions/districtScenes'
+import { readSavedAvatar, saveAvatar, type AvatarId } from '../world/player/avatarCatalog'
 
 interface CampusState {
   cameraTarget: CameraTarget
@@ -11,12 +12,16 @@ interface CampusState {
   mapPlayer: { position: Point3; scene: SceneId } | null
   objective: ObjectiveId | undefined
   mentorSpeaking: boolean
+  selectedAvatar: AvatarId
+  avatarPickerOpen: boolean
   mentorNearby: boolean
   soraSpeech: { text: string; speaking: boolean; active: boolean; studentIndex: number }
   boardText: Partial<Record<DistrictId, string>>
   boardEditorOpen: boolean
   setCameraTarget: (target: CameraTarget) => void
   setGraphicsPreset: (preset: GraphicsPreset) => void
+  setSelectedAvatar: (avatar: AvatarId) => void
+  setAvatarPickerOpen: (open: boolean) => void
   setMentorNearby: (nearby: boolean) => void
   setSoraSpeech: (text: string, speaking?: boolean, active?: boolean) => void
   setReverseClassActive: (active: boolean, studentIndex?: number) => void
@@ -25,12 +30,16 @@ interface CampusState {
   setBoardEditorOpen: (open: boolean) => void
 }
 
+const initialAvatar = readSavedAvatar()
+
 export const useCampusStore = create<CampusState>((set) => ({
   cameraTarget: 'spawn',
   mapPlayer: null,
   objective: undefined,
   graphicsPreset: env.defaultGraphics,
   mentorSpeaking: false,
+  selectedAvatar: initialAvatar ?? 'pip',
+  avatarPickerOpen: true,
   mentorNearby: false,
   soraSpeech: {
     text: 'Wait... if a list has 4 items, why does items[4] crash?',
@@ -42,6 +51,11 @@ export const useCampusStore = create<CampusState>((set) => ({
   boardEditorOpen: false,
   setCameraTarget: (cameraTarget) => set({ cameraTarget }),
   setGraphicsPreset: (graphicsPreset) => set({ graphicsPreset }),
+  setSelectedAvatar: (selectedAvatar) => {
+    saveAvatar(selectedAvatar)
+    set({ selectedAvatar })
+  },
+  setAvatarPickerOpen: (avatarPickerOpen) => set({ avatarPickerOpen }),
   setMentorNearby: (mentorNearby) => set({ mentorNearby }),
   setSoraSpeech: (text, speaking = false, active) =>
     set((state) => ({

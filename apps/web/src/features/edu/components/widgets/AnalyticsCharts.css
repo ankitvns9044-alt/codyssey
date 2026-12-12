@@ -1,0 +1,113 @@
+.analytics-chart {
+  display: grid;
+  align-content: start;
+  gap: 14px;
+}
+
+.analytics-chart h2 {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 750;
+  letter-spacing: -0.025em;
+}
+
+.analytics-chart p {
+  margin: 4px 0 0;
+  color: var(--ph-muted);
+  font-size: 0.875rem;
+}
+
+.analytics-scene {
+  position: relative;
+  border: 1px solid var(--ph-border-soft);
+  border-radius: 14px;
+  overflow: hidden;
+  background: radial-gradient(ellipse at 48% 40%, color-mix(in srgb, #7cc4a0 27%, var(--ph-surface)), var(--ph-surface-2) 72%);
+}
+
+.analytics-scene--trend {
+  background: radial-gradient(ellipse at 50% 45%, color-mix(in srgb, #66aef4 20%, var(--ph-surface)), var(--ph-surface-2) 74%);
+}
+
+.analytics-canvas {
+  height: clamp(250px, 42vw, 385px);
+  cursor: grab;
+}
+
+.analytics-scene--trend .analytics-canvas {
+  height: 245px;
+}
+
+.analytics-canvas:active {
+  cursor: grabbing;
+}
+
+.analytics-scene-controls {
+  position: absolute;
+  z-index: 1;
+  inset: 10px 12px auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  pointer-events: none;
+  color: var(--ph-muted);
+  font-size: 0.75rem;
+}
+
+.analytics-scene-controls button,
+.analytics-options button {
+  border: 1px solid var(--ph-border-soft);
+  border-radius: 9px;
+  background: var(--ph-surface);
+  color: var(--ph-text);
+  padding: 7px 10px;
+  font: inherit;
+  cursor: pointer;
+}
+
+.analytics-scene-controls button {
+  pointer-events: auto;
+}
+
+.analytics-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  font-size: 0.8125rem;
+}
+
+.analytics-options button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.analytics-options button[aria-pressed='true'] {
+  border-color: var(--ph-text);
+  background: var(--ph-surface-2);
+  box-shadow: inset 0 0 0 1px var(--ph-text);
+}
+
+.analytics-swatch {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  border: 1px solid #23362d55;
+}
+
+.analytics-chart .analytics-detail {
+  margin: 0;
+}
+
+.analytics-detail strong {
+  color: var(--ph-text);
+}
+
+.analytics-scene-fallback {
+  height: 100%;
+  display: grid;
+  place-items: center;
+  padding: 14px;
+  text-align: center;
+}

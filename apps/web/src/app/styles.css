@@ -1,3 +1,5 @@
+@import "tailwindcss";
+
 :root {
   font-family: "Segoe UI", system-ui, sans-serif;
   color: #edf1e7;
@@ -251,7 +253,7 @@ button, select { font: inherit; }
   letter-spacing: 0.18em;
 }
 
-h1 {
+.campus-shell h1 {
   margin: 0;
   font-family: Georgia, serif;
   font-weight: 400;
@@ -272,7 +274,7 @@ h1 {
   gap: 0.4rem;
 }
 
-select, button {
+.campus-shell :is(select, button) {
   min-height: 2.35rem;
   padding: 0 0.7rem;
   color: #edf1e7;
@@ -281,9 +283,9 @@ select, button {
   border-radius: 0.3rem;
 }
 
-select { padding-inline-end: 1.35rem; max-width: 100%; }
-button { cursor: pointer; }
-button:hover, select:hover { border-color: var(--accent); }
+.campus-shell select { padding-inline-end: 1.35rem; max-width: 100%; }
+.campus-shell button { cursor: pointer; }
+.campus-shell :is(button, select):hover { border-color: var(--accent); }
 
 .campus-workspace {
   position: absolute;
@@ -606,7 +608,7 @@ button:hover, select:hover { border-color: var(--accent); }
 .edu-progress-bar { height: 0.4rem; background: #101c1b; border-radius: 999px; overflow: hidden; }
 .edu-progress-bar > div { height: 100%; background: var(--accent); }
 @media (max-width: 800px) {
-  .edu-workspace-grid { grid-template-columns: minmax(0, 1fr); }
+  .edu-workspace-grid { display: grid; grid-template-columns: minmax(14rem, 1fr) minmax(0, 2fr); gap: 0.75rem; }
 }
 
 
@@ -778,4 +780,171 @@ button:hover, select:hover { border-color: var(--accent); }
 .lab-complete-banner h3 { display: inline-flex; align-items: center; gap: 0.4rem; color: #67d9d4; }
 @media (max-width: 800px) {
   .lab-map-layout { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* Avatar Selector Modal */
+.avatar-modal-backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  display: grid;
+  place-items: center;
+  padding: 1rem;
+  background: rgba(8, 21, 19, 0.78);
+  backdrop-filter: blur(6px);
+}
+
+.avatar-modal-card {
+  width: min(46rem, 100%);
+  max-height: 92%;
+  overflow: auto;
+  background: #13221f;
+  border: 1px solid var(--line, #2c4a43);
+  border-radius: 0.75rem;
+  padding: 1.35rem;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+  display: grid;
+  gap: 1.1rem;
+  color: #f1f0db;
+}
+
+.avatar-modal-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin: 0 0 0.25rem;
+  font-size: 0.78rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--accent, #e1bc78);
+}
+
+.avatar-modal-header h2 {
+  margin: 0;
+  font-size: 1.45rem;
+}
+
+.avatar-modal-subtitle {
+  margin: 0.35rem 0 0;
+  font-size: 0.9rem;
+  color: #b7c7c2;
+}
+
+.avatar-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+  gap: 0.9rem;
+}
+
+.avatar-option-card {
+  display: grid;
+  gap: 0.75rem;
+  text-align: left;
+  padding: 0.85rem;
+  background: #182b27;
+  border: 2px solid #2b453f;
+  border-radius: 0.65rem;
+  color: inherit;
+  cursor: pointer;
+  transition: border-color 140ms ease, transform 140ms ease, background 140ms ease;
+}
+
+.avatar-option-card:hover {
+  border-color: var(--avatar-accent, #358a89);
+  transform: translateY(-2px);
+}
+
+.avatar-option-card.is-selected {
+  border-color: var(--avatar-accent, #e1bc78);
+  background: #1d342f;
+  box-shadow: 0 0 0 1px var(--avatar-accent, #e1bc78);
+}
+
+.avatar-preview-box {
+  position: relative;
+  height: 13.5rem;
+  border-radius: 0.45rem;
+  overflow: hidden;
+  background: radial-gradient(circle at 50% 62%, rgba(225, 188, 120, 0.16), #0e1a18 72%);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.avatar-preview-fallback {
+  height: 100%;
+  display: grid;
+  place-items: center;
+  color: #9cb0aa;
+  font-size: 0.85rem;
+}
+
+.avatar-selected-badge {
+  position: absolute;
+  top: 0.55rem;
+  right: 0.55rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.22rem 0.55rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  background: var(--avatar-accent, #e1bc78);
+  color: #0e1a18;
+}
+
+.avatar-option-meta {
+  display: grid;
+  gap: 0.3rem;
+}
+
+.avatar-option-title-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.avatar-option-title-row strong {
+  font-size: 1.05rem;
+}
+
+.avatar-role-pill {
+  font-size: 0.75rem;
+  padding: 0.15rem 0.5rem;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  color: #d5e2dd;
+}
+
+.avatar-option-meta p {
+  margin: 0;
+  font-size: 0.84rem;
+  line-height: 1.4;
+  color: #b7c7c2;
+}
+
+.avatar-modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.65rem;
+  flex-wrap: wrap;
+}
+
+.avatar-primary-btn {
+  padding: 0.6rem 1.15rem;
+  border-radius: 0.45rem;
+  border: 1px solid var(--accent, #e1bc78);
+  background: var(--accent, #e1bc78);
+  color: #10201d;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.avatar-secondary-btn {
+  padding: 0.6rem 1rem;
+  border-radius: 0.45rem;
+  border: 1px solid #35544d;
+  background: transparent;
+  color: #e4e4d2;
+  cursor: pointer;
 }

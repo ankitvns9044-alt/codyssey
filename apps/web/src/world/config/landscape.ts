@@ -25,8 +25,8 @@ export const arrivalLanterns: readonly Point3[] = [
 export const plazaSignposts = [
   { at: [-6.7, 0, -5.6], accent: '#d9ac59', rotationY: -0.5, label: 'Classroom', subLabel: 'Knowledge Core' },
   { at: [6.6, 0, -5.8], accent: '#67d9d4', rotationY: 0.6, label: 'Coding Labs', subLabel: 'Knowledge Core' },
-  { at: [-6.7, 0, 5.3], accent: '#bba1de', rotationY: 0.75, label: 'Reverse Class', subLabel: 'South Gate' },
-  { at: [5.0, 0, 6.6], accent: '#f2ae62', rotationY: -0.7, label: 'Coding Arena', subLabel: 'South Gate' },
+  { at: [-6.7, 0, 4.1], accent: '#bba1de', rotationY: 0.75, label: 'Reverse Class', subLabel: 'South Gate' },
+  { at: [3.9, 0, 7.3], accent: '#f2ae62', rotationY: -0.7, label: 'Coding Arena', subLabel: 'South Gate' },
 ] as const
 
 export const plazaBenches = [
