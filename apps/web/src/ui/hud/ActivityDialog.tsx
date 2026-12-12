@@ -1,4 +1,5 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react'
+import { Maximize2, Minimize2 } from 'lucide-react'
 import type { StationId } from '../../world/interactions/districtScenes'
 
 const CampusGuideProfile = lazy(() => import('../../features/edu/components/CampusGuideProfile'))
@@ -27,44 +28,60 @@ export function ActivityDialog({
 }) {
   const modal = useRef<HTMLDialogElement>(null)
   const [step, setStep] = useState(skipGreeting ? 1 : 0)
-  useEffect(() => { modal.current?.showModal() }, [])
+  const [fullScreen, setFullScreen] = useState(false)
+  useEffect(() => {
+    if (station === 'mentor') {
+      const onKey = (event: KeyboardEvent) => {
+        if (event.key === 'Escape') onClose()
+      }
+      window.addEventListener('keydown', onKey)
+      return () => window.removeEventListener('keydown', onKey)
+    }
+    modal.current?.showModal()
+  }, [station, onClose])
 
   if (station === 'mentor') {
     return (
-      <dialog
-        ref={modal}
-        aria-labelledby="activity-speaker"
-        className="activity-dialog"
-        style={{
-          background: 'rgba(9, 14, 26, 0.92)',
-          backdropFilter: 'blur(16px)',
-          border: '1px solid rgba(56, 189, 248, 0.32)',
-          color: '#e2e8f0',
-          borderRadius: '16px',
-          padding: '18px 20px',
-          boxShadow: '0 24px 60px rgba(0, 0, 0, 0.55)',
-        }}
-        onCancel={(event) => { event.preventDefault(); onClose() }}
-      >
+      <aside className="campus-mentor-aside" aria-label="Astra · AI Mentor">
         <Suspense fallback={<p className="edu-muted" role="status">Connecting to Astra…</p>}>
           <CampusMentorDialog onClose={onClose} />
         </Suspense>
-      </dialog>
+      </aside>
     )
   }
 
   const [speaker, greeting] = profiles[station]
 
   const wide = station === 'teacher' || station === 'lab' || station === 'student' || station === 'host'
+  const dialogClass = [
+    'activity-dialog',
+    wide && step > 0 ? 'learning-dialog' : '',
+    fullScreen ? 'activity-dialog-fullscreen' : '',
+  ].filter(Boolean).join(' ')
   return (
     <dialog
       ref={modal}
       aria-labelledby="activity-speaker"
-      className={wide && step > 0 ? 'activity-dialog learning-dialog' : 'activity-dialog'}
+      className={dialogClass}
       onCancel={(event) => { event.preventDefault(); onClose() }}
     >
-      <h2 id="activity-speaker">{speaker}</h2>
-      <p>{greeting}</p>
+      <div className="edu-row-between" style={{ marginBottom: '0.5rem', flexWrap: 'wrap', gap: '0.5rem' }}>
+        <h2 id="activity-speaker" style={{ margin: 0 }}>{speaker}</h2>
+        <div className="edu-row" style={{ margin: 0 }}>
+          <button
+            type="button"
+            onClick={() => setFullScreen((f) => !f)}
+            style={{ margin: 0, display: 'inline-flex', alignItems: 'center', gap: '0.35rem' }}
+          >
+            {fullScreen ? <Minimize2 size={14} /> : <Maximize2 size={14} />}
+            {fullScreen ? 'Exit Full Screen' : 'Full Screen'}
+          </button>
+          <button type="button" onClick={onClose} style={{ margin: 0 }}>
+            {step === 0 ? 'Skip and return' : 'Return to world'}
+          </button>
+        </div>
+      </div>
+      {step === 0 && <p>{greeting}</p>}
       {step === 0 && <button type="button" onClick={() => setStep(1)}>Continue</button>}
       {step > 0 && (
         <Suspense fallback={<p className="edu-muted" role="status">Loading educational module…</p>}>
@@ -75,7 +92,6 @@ export function ActivityDialog({
           {station === 'host' && <ArenaBattlePanel />}
         </Suspense>
       )}
-      <button type="button" onClick={onClose}>{step === 0 ? 'Skip and return' : 'Return to world'}</button>
     </dialog>
   )
 }

@@ -1,4 +1,4 @@
-import { API_BASE, apiRequest, getAuthHeaders } from '../apiClient'
+import { API_BASE, ApiError, apiRequest, getAuthHeaders } from '../apiClient'
 import type {
   LearningRoadmap,
   MentorChatHistoryResponse,
@@ -50,5 +50,27 @@ export const mentorService = {
       throw new Error(`TTS request failed (${res.status})`)
     }
     return res.blob()
+  },
+  async transcribe(audioBlob: Blob): Promise<{ transcript: string; detected_language?: string }> {
+    const form = new FormData()
+    form.append('audio', audioBlob, 'mentor-voice.webm')
+    const res = await fetch(`${API_BASE}/mentor/transcribe`, {
+      method: 'POST',
+      headers: {
+        ...getAuthHeaders(),
+      },
+      body: form,
+    })
+    if (!res.ok) {
+      let detail = `STT request failed (${res.status})`
+      try {
+        const data = (await res.json()) as { detail?: string; message?: string }
+        detail = data.detail || data.message || detail
+      } catch {
+        /* ignore non-JSON error */
+      }
+      throw new ApiError(res.status, detail)
+    }
+    return res.json() as Promise<{ transcript: string; detected_language?: string }>
   },
 }

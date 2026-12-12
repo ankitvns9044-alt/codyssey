@@ -16,6 +16,7 @@ export function CampusHud() {
   const selectedAvatar = useCampusStore((state) => state.selectedAvatar)
   const setAvatarPickerOpen = useCampusStore((state) => state.setAvatarPickerOpen)
   const avatarOption = getAvatarOption(selectedAvatar)
+  const mapScene = useCampusStore((state) => state.mapPlayer?.scene ?? 'campus')
   const [walletOpen, setWalletOpen] = useState(false)
   const [dashboard, setDashboard] = useState<DashboardResponse | null>(null)
   const [achievements, setAchievements] = useState<AchievementItem[]>([])
@@ -46,6 +47,26 @@ export function CampusHud() {
 
   const unlocked = achievements.filter((a) => a.unlocked)
 
+  if (mapScene !== 'campus') {
+    return (
+      <button
+        type="button"
+        onClick={() => navigateCampusUrl('/campus')}
+        style={{
+          position: 'absolute',
+          top: '0.7rem',
+          left: '0.7rem',
+          zIndex: 3,
+          background: 'rgba(23, 39, 36, 0.84)',
+          backdropFilter: 'blur(8px)',
+        }}
+      >
+        <ArrowLeft size={15} style={{ verticalAlign: 'middle', marginRight: 4 }} />
+        Back to Campus
+      </button>
+    )
+  }
+
   return (
     <header className="campus-header">
       <div className="campus-brand">
@@ -57,7 +78,7 @@ export function CampusHud() {
       </div>
 
       <div className="edu-row">
-        <button type="button" onClick={() => navigateCampusUrl('/')}>
+        <button type="button" onClick={() => navigateCampusUrl('/dashboard')}>
           <ArrowLeft size={15} style={{ verticalAlign: 'middle', marginRight: 4 }} />
           Dashboard
         </button>

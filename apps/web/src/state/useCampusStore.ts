@@ -2,7 +2,7 @@ import { create } from 'zustand'
 import { env } from '../config/env'
 import type { GraphicsPreset } from '../world/config/graphics'
 import type { CameraTarget } from '../world/interactions/cameraTargets'
-import type { Point3 } from '../world/config/types'
+import type { DistrictId, Point3 } from '../world/config/types'
 import type { ObjectiveId, SceneId } from '../world/interactions/districtScenes'
 import { readSavedAvatar, saveAvatar, type AvatarId } from '../world/player/avatarCatalog'
 
@@ -18,6 +18,16 @@ interface CampusState {
   setGraphicsPreset: (preset: GraphicsPreset) => void
   setSelectedAvatar: (avatar: AvatarId) => void
   setAvatarPickerOpen: (open: boolean) => void
+  mentorNearby: boolean
+  soraSpeech: { text: string; speaking: boolean; active: boolean; studentIndex: number }
+  boardText: Partial<Record<DistrictId, string>>
+  boardEditorOpen: boolean
+  setMentorNearby: (nearby: boolean) => void
+  setSoraSpeech: (text: string, speaking?: boolean, active?: boolean) => void
+  setReverseClassActive: (active: boolean, studentIndex?: number) => void
+  advanceReverseStudent: () => void
+  setBoardText: (room: DistrictId, text: string) => void
+  setBoardEditorOpen: (open: boolean) => void
 }
 
 const initialAvatar = readSavedAvatar()
@@ -37,4 +47,41 @@ export const useCampusStore = create<CampusState>((set) => ({
     set({ selectedAvatar })
   },
   setAvatarPickerOpen: (avatarPickerOpen) => set({ avatarPickerOpen }),
+  mentorNearby: false,
+  soraSpeech: {
+    text: 'Wait... if a list has 4 items, why does items[4] crash?',
+    speaking: false,
+    active: false,
+    studentIndex: 0,
+  },
+  boardText: {},
+  boardEditorOpen: false,
+  setMentorNearby: (mentorNearby) => set({ mentorNearby }),
+  setSoraSpeech: (text, speaking = false, active) =>
+    set((state) => ({
+      soraSpeech: {
+        ...state.soraSpeech,
+        text,
+        speaking,
+        active: active ?? state.soraSpeech.active,
+      },
+    })),
+  setReverseClassActive: (active, studentIndex) =>
+    set((state) => ({
+      soraSpeech: {
+        ...state.soraSpeech,
+        active,
+        studentIndex: studentIndex ?? state.soraSpeech.studentIndex,
+      },
+    })),
+  advanceReverseStudent: () =>
+    set((state) => ({
+      soraSpeech: {
+        ...state.soraSpeech,
+        studentIndex: (state.soraSpeech.studentIndex + 1) % 4,
+      },
+    })),
+  setBoardText: (room, text) =>
+    set((state) => ({ boardText: { ...state.boardText, [room]: text } })),
+  setBoardEditorOpen: (boardEditorOpen) => set({ boardEditorOpen }),
 }))

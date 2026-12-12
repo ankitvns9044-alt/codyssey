@@ -1,7 +1,9 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
-import { Send, Sparkles, Volume2, VolumeX, X } from 'lucide-react'
+import { Mic, Send, Sparkles, Square, Volume2, VolumeX, X } from 'lucide-react'
 import { useCampusStore } from '../../../state/useCampusStore'
+import { ApiError } from '../apiClient'
 import { mentorService } from '../services/mentorService'
+import { speakWithSarvam, stopMentorSpeech } from '../services/mentorSpeech'
 import type { MentorChatMessage, MentorOverviewResponse } from '../types/mentor'
 import './CampusMentorDialog.css'
 
@@ -11,71 +13,101 @@ const QUICK_ASKS = [
   'Suggest a project for me',
 ]
 
+interface BrowserSpeechRecognition {
+  lang: string
+  interimResults: boolean
+  maxAlternatives: number
+  onresult: ((event: { results: ArrayLike<ArrayLike<{ transcript: string }>> }) => void) | null
+  onerror: ((event: { error?: string }) => void) | null
+  onend: (() => void) | null
+  start: () => void
+  stop: () => void
+}
+
+function renderInlineMarkdown(text: string) {
+  const tokens = text.split(/(\*\*[^*]+\*\*|`[^`]+`)/g)
+  return tokens.map((part, idx) => {
+    if (part.startsWith('**') && part.endsWith('**') && part.length > 4) {
+      return <strong key={idx} className="campus-mentor-bold">{part.slice(2, -2)}</strong>
+    }
+    if (part.startsWith('`') && part.endsWith('`') && part.length > 2) {
+      return <code key={idx} className="campus-mentor-code">{part.slice(1, -1)}</code>
+    }
+    return part
+  })
+}
+
+function FormattedMentorMessage({ content }: { content: string }) {
+  const lines = content.split('\n')
+  return (
+    <div className="campus-mentor-formatted">
+      {lines.map((rawLine, idx) => {
+        const line = rawLine.trim()
+        if (!line) return <div key={idx} className="campus-mentor-spacer" />
+        const headingMatch = line.match(/^#{1,4}\s+(.+)$/)
+        if (headingMatch?.[1]) {
+          return <div key={idx} className="campus-mentor-heading">{renderInlineMarkdown(headingMatch[1])}</div>
+        }
+        const bulletMatch = line.match(/^[-*]\s+(.+)$/)
+        if (bulletMatch?.[1]) {
+          return <div key={idx} className="campus-mentor-bullet">• {renderInlineMarkdown(bulletMatch[1])}</div>
+        }
+        return <div key={idx}>{renderInlineMarkdown(line)}</div>
+      })}
+    </div>
+  )
+}
+
 export function CampusMentorDialog({ onClose }: { onClose: () => void }) {
   const [overview, setOverview] = useState<MentorOverviewResponse | null>(null)
   const [messages, setMessages] = useState<MentorChatMessage[]>([])
   const [input, setInput] = useState('')
   const [loading, setLoading] = useState(true)
   const [sending, setSending] = useState(false)
+  const [recording, setRecording] = useState(false)
+  const [transcribing, setTranscribing] = useState(false)
+  const [voiceError, setVoiceError] = useState<string | null>(null)
   const [voiceEnabled, setVoiceEnabled] = useState(true)
   const speaking = useCampusStore((s) => s.mentorSpeaking)
   const endRef = useRef<HTMLDivElement>(null)
-  const audioRef = useRef<HTMLAudioElement | null>(null)
-  const audioUrlRef = useRef<string | null>(null)
   const voiceEnabledRef = useRef(true)
-  voiceEnabledRef.current = voiceEnabled
+  const recorderRef = useRef<MediaRecorder | null>(null)
+  const streamRef = useRef<MediaStream | null>(null)
+  const chunksRef = useRef<Blob[]>([])
+  const speechRecRef = useRef<BrowserSpeechRecognition | null>(null)
+  const useBrowserSttRef = useRef(false)
+
+  useEffect(() => {
+    voiceEnabledRef.current = voiceEnabled
+  }, [voiceEnabled])
 
   const stopSpeech = useCallback(() => {
-    if (audioRef.current) {
-      audioRef.current.pause()
-      audioRef.current = null
-    }
-    if (audioUrlRef.current) {
-      URL.revokeObjectURL(audioUrlRef.current)
-      audioUrlRef.current = null
-    }
-    if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
-      window.speechSynthesis.cancel()
-    }
-    useCampusStore.setState({ mentorSpeaking: false })
+    stopMentorSpeech()
   }, [])
 
   const speakText = useCallback(async (rawText: string) => {
-    const clean = rawText.replace(/\*\*/g, '').replace(/`/g, '').trim()
-    if (!clean || !voiceEnabledRef.current) return
+    if (!voiceEnabledRef.current) return
+    await speakWithSarvam(rawText, { shouldContinue: () => voiceEnabledRef.current })
+  }, [])
 
-    stopSpeech()
-    useCampusStore.setState({ mentorSpeaking: true })
-
-    try {
-      const blob = await mentorService.speak(clean.slice(0, 1200))
-      if (!voiceEnabledRef.current) {
-        useCampusStore.setState({ mentorSpeaking: false })
-        return
-      }
-      const url = URL.createObjectURL(blob)
-      audioUrlRef.current = url
-      const audio = new Audio(url)
-      audioRef.current = audio
-      audio.onended = () => stopSpeech()
-      audio.onerror = () => stopSpeech()
-      await audio.play()
-      return
-    } catch {
-      /* Fall back to browser SpeechSynthesis if Sarvam TTS is unavailable */
+  const stopMicStream = useCallback(() => {
+    if (speechRecRef.current) {
+      speechRecRef.current.stop()
+      speechRecRef.current = null
     }
-
-    if (typeof window !== 'undefined' && 'speechSynthesis' in window && voiceEnabledRef.current) {
-      const utter = new SpeechSynthesisUtterance(clean.slice(0, 800))
-      utter.rate = 1.03
-      utter.pitch = 1.05
-      utter.onend = () => useCampusStore.setState({ mentorSpeaking: false })
-      utter.onerror = () => useCampusStore.setState({ mentorSpeaking: false })
-      window.speechSynthesis.speak(utter)
-    } else {
-      useCampusStore.setState({ mentorSpeaking: false })
+    if (recorderRef.current && recorderRef.current.state !== 'inactive') {
+      recorderRef.current.stop()
     }
-  }, [stopSpeech])
+    recorderRef.current = null
+    if (streamRef.current) {
+      streamRef.current.getTracks().forEach((t) => t.stop())
+      streamRef.current = null
+    }
+  }, [])
+
+  useEffect(() => () => {
+    stopMicStream()
+  }, [stopMicStream])
 
   useEffect(() => {
     let active = true
@@ -117,6 +149,113 @@ export function CampusMentorDialog({ onClose }: { onClose: () => void }) {
       setInput(trimmed)
     } finally {
       setSending(false)
+    }
+  }
+
+  async function toggleVoiceChat() {
+    if (recording) {
+      if (speechRecRef.current) {
+        speechRecRef.current.stop()
+        speechRecRef.current = null
+      }
+      if (recorderRef.current && recorderRef.current.state !== 'inactive') {
+        recorderRef.current.stop()
+      }
+      setRecording(false)
+      return
+    }
+
+    if (sending || transcribing) return
+    setVoiceError(null)
+    stopSpeech()
+
+    const win = window as unknown as {
+      SpeechRecognition?: new () => BrowserSpeechRecognition
+      webkitSpeechRecognition?: new () => BrowserSpeechRecognition
+    }
+    const SpeechRecCtor = win.SpeechRecognition ?? win.webkitSpeechRecognition
+
+    if (useBrowserSttRef.current && SpeechRecCtor) {
+      const rec = new SpeechRecCtor()
+      rec.lang = 'en-IN'
+      rec.interimResults = false
+      rec.maxAlternatives = 1
+      speechRecRef.current = rec
+      rec.onresult = (event) => {
+        const transcript = event.results[0]?.[0]?.transcript?.trim()
+        if (transcript) void sendText(transcript)
+        else setVoiceError('Could not hear speech. Please try again.')
+      }
+      rec.onerror = (event) => {
+        setVoiceError(event.error ? `Mic error: ${event.error}` : 'Voice input failed.')
+        setRecording(false)
+      }
+      rec.onend = () => {
+        speechRecRef.current = null
+        setRecording(false)
+      }
+      rec.start()
+      setRecording(true)
+      return
+    }
+
+    if (typeof navigator === 'undefined' || !navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === 'undefined') {
+      setVoiceError('Microphone recording is not supported in this browser.')
+      return
+    }
+
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true })
+      streamRef.current = stream
+      chunksRef.current = []
+      const mimeType = MediaRecorder.isTypeSupported('audio/webm;codecs=opus')
+        ? 'audio/webm;codecs=opus'
+        : MediaRecorder.isTypeSupported('audio/webm')
+          ? 'audio/webm'
+          : ''
+      const recorder = mimeType ? new MediaRecorder(stream, { mimeType }) : new MediaRecorder(stream)
+      recorderRef.current = recorder
+
+      recorder.ondataavailable = (evt) => {
+        if (evt.data.size > 0) chunksRef.current.push(evt.data)
+      }
+
+      recorder.onstop = () => {
+        const blob = new Blob(chunksRef.current, { type: recorder.mimeType || 'audio/webm' })
+        chunksRef.current = []
+        if (streamRef.current) {
+          streamRef.current.getTracks().forEach((t) => t.stop())
+          streamRef.current = null
+        }
+        recorderRef.current = null
+        if (blob.size < 128) return
+
+        setTranscribing(true)
+        void mentorService.transcribe(blob)
+          .then((res) => {
+            const text = res.transcript?.trim()
+            if (text) return sendText(text)
+            setVoiceError('Could not hear speech. Please try again.')
+          })
+          .catch((err) => {
+            const isNotFound = err instanceof ApiError && err.status === 404
+            const msg = err instanceof Error ? err.message : 'Voice transcription unavailable.'
+            if (isNotFound && SpeechRecCtor) {
+              useBrowserSttRef.current = true
+              setVoiceError('Restart labs-api for Sarvam STT, or tap mic again for browser voice.')
+            } else if (isNotFound) {
+              setVoiceError('Restart labs-api (port 4000) to enable Sarvam voice transcription.')
+            } else {
+              setVoiceError(msg)
+            }
+          })
+          .finally(() => setTranscribing(false))
+      }
+
+      recorder.start()
+      setRecording(true)
+    } catch {
+      setVoiceError('Microphone permission denied or unavailable.')
     }
   }
 
@@ -188,7 +327,7 @@ export function CampusMentorDialog({ onClose }: { onClose: () => void }) {
       <div className="campus-mentor-chat" role="log" aria-live="polite">
         {messages.map((m) => (
           <div key={m.id} className="campus-mentor-msg" data-role={m.role}>
-            <span>{m.content}</span>
+            {m.role === 'mentor' ? <FormattedMentorMessage content={m.content} /> : <span>{m.content}</span>}
             {m.role === 'mentor' && (
               <button
                 type="button"
@@ -219,16 +358,35 @@ export function CampusMentorDialog({ onClose }: { onClose: () => void }) {
         ))}
       </div>
 
+      {voiceError && <p className="campus-mentor-voice-error" role="alert">{voiceError}</p>}
+
       <form className="campus-mentor-form" onSubmit={onSubmit}>
         <input
           type="text"
           className="campus-mentor-input"
-          placeholder="Ask Astra about your learning…"
+          placeholder={
+            recording
+              ? 'Listening… click stop to send'
+              : transcribing
+                ? 'Transcribing with Sarvam…'
+                : 'Ask Astra about your learning…'
+          }
           value={input}
-          disabled={sending}
+          disabled={sending || recording || transcribing}
           onChange={(e) => setInput(e.target.value)}
         />
-        <button type="submit" className="campus-mentor-send" disabled={sending || !input.trim()} aria-label="Send">
+        <button
+          type="button"
+          className="campus-mentor-mic"
+          data-recording={recording ? 'true' : 'false'}
+          disabled={sending || transcribing}
+          onClick={() => void toggleVoiceChat()}
+          aria-label={recording ? 'Stop recording and send' : 'Speak to Astra'}
+          title={recording ? 'Stop & send voice' : 'Voice chat (Sarvam AI)'}
+        >
+          {recording ? <Square size={14} /> : <Mic size={15} />}
+        </button>
+        <button type="submit" className="campus-mentor-send" disabled={sending || transcribing || !input.trim()} aria-label="Send">
           <Send size={15} />
         </button>
       </form>

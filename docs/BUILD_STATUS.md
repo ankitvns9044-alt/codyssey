@@ -2,6 +2,12 @@
 
 **2026-12-11 · Stage 6.5 immersive gameplay ready for review**
 
+## Virtual Campus integration
+
+- Integrated the 3D campus from `ankitvns9044-alt/codyssey` at `62cac8c`, including the district interiors, plaza waterfall, wayfinding, seating, editable boards, updated mentor model and in-world Reverse Classroom. The model is the asset supplied by that GitHub revision.
+- Kept the existing avatar picker, station controls and dashboard return. The campus station links use the site's existing lessons, labs and arena panels. Adjusted two signposts to clear the walking routes.
+- The production build and 20 unit tests passed. Chrome with software WebGL verified entry from the dashboard, avatar selection, classroom entry, editing the board, returning to the campus and dashboard, and serving the mentor model. The mentor transcription route passed with a mocked speech provider. Hardware frame rates and live speech were outside this check.
+
 ## Brand and dashboard
 
 - Added a shared transparent 3D mark to the landing navigation, login, footer, certificate preview, dashboard, campus HUD and AI Classroom, plus a favicon. Refined the landing hero and program cards, and refreshed the dashboard overview, navigation and light and dark surfaces.

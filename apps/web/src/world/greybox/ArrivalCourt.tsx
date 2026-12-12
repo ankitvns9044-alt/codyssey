@@ -30,7 +30,7 @@ export function ArrivalCourt() {
       </group>
       {arrivalLanterns.map((at) => <Lantern key={at.join()} at={at} />)}
       <Disc at={[spawn.position[0], 0.058, spawn.position[2]]} radius={0.7} thickness={0.025} color="#87d0c7" sides={16} />
-      <WayfindingLabel at={[spawn.guide[0] + 1.4, 2.7, spawn.guide[2]]} name="Guide" accent="#ded0a8" width={6} />
+      <WayfindingLabel at={[spawn.guide[0], 2.35, spawn.guide[2]]} name="Hikari · Guide" accent="#ded0a8" width={2.2} />
       <Signpost at={[-5.7, 0, 35.5]} accent="#b1cabe" rotationY={-0.36} />
     </group>
   )

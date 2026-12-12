@@ -1,0 +1,11 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": "vite",
+  "routes": [
+    { "handle": "filesystem" },
+    {
+      "src": "/(campus|district|dashboard|analytics|reports|ai-classroom|classroom|reverse-classroom|arena|labs|profile|guide)(/.*)?",
+      "dest": "/index.html"
+    }
+  ]
+}
