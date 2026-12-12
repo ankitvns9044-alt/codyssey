@@ -3,12 +3,14 @@ $root = $PSScriptRoot
 $classroomRoot = "$root\AI classroom\backend"
 
 $jobs = @(
-    Start-Process -FilePath "python" -ArgumentList "-m uvicorn app.main:app --host 127.0.0.1 --port 8000" -WorkingDirectory $classroomRoot -PassThru -NoNewWindow
     Start-Process -FilePath "python" -ArgumentList "-m uvicorn main:app --host 127.0.0.1 --port 8001" -WorkingDirectory "$root\services\sandbox" -PassThru -NoNewWindow
     Start-Process -FilePath "python" -ArgumentList "-m uvicorn app.main:app --host 127.0.0.1 --port 4000" -WorkingDirectory "$root\services\labs-api" -PassThru -NoNewWindow
     Start-Process -FilePath "python" -ArgumentList "-m uvicorn learning.main:app --host 127.0.0.1 --port 8006" -WorkingDirectory "$root\services\api" -PassThru -NoNewWindow
     Start-Process -FilePath "npm.cmd" -ArgumentList "run dev -- --host 127.0.0.1 --port 5173" -WorkingDirectory "$root\apps\web" -PassThru -NoNewWindow
 )
+if (Test-Path $classroomRoot) {
+    $jobs += Start-Process -FilePath "python" -ArgumentList "-m uvicorn app.main:app --host 127.0.0.1 --port 8000" -WorkingDirectory $classroomRoot -PassThru -NoNewWindow
+}
 
 Write-Host "Started Codyssey stack:"
 Write-Host "  - Web Frontend: http://127.0.0.1:5173"

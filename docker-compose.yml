@@ -1,29 +1,85 @@
 services:
   mongodb:
     image: mongo:7
+    restart: unless-stopped
     ports:
       - "27017:27017"
     volumes:
       - mongo_data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--eval", "db.adminCommand('ping')"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
 
   sandbox:
     build: ./services/sandbox
+    restart: unless-stopped
     ports:
       - "8001:8001"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8001/health')"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
 
   labs-api:
     build: ./services/labs-api
+    restart: unless-stopped
     ports:
       - "4000:4000"
     environment:
+      NODE_ENV: production
       PORT: "4000"
       MONGODB_URI: mongodb://mongodb:27017
-      MONGODB_DB_NAME: codyssey_labs
-      USE_IN_MEMORY_DB: "false"
+      MONGODB_DB_NAME: ${MONGODB_DB_NAME:-codyssey_labs}
+      USE_IN_MEMORY_DB: ${USE_IN_MEMORY_DB:-false}
       SANDBOX_URL: http://sandbox:8001
+      JWT_SECRET_KEY: ${JWT_SECRET_KEY:-change-me-in-production}
+      GROQ_API_KEY: ${GROQ_API_KEY:-}
+      GROQ_MODEL: ${GROQ_MODEL:-}
+      SARVAM_API_KEY: ${SARVAM_API_KEY:-}
+      ONLINECOMPILER_API_KEY: ${ONLINECOMPILER_API_KEY:-}
+      CORS_ORIGIN: ${CORS_ORIGIN:-http://localhost:8080,http://127.0.0.1:8080}
     depends_on:
-      - mongodb
-      - sandbox
+      mongodb:
+        condition: service_healthy
+      sandbox:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:4000/health')"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+
+  learning-api:
+    build: ./services/api
+    restart: unless-stopped
+    ports:
+      - "8006:8006"
+    environment:
+      CODYSSEY_LEARNING_DB: /data/learning.sqlite3
+      CODYSSEY_ALLOWED_HOSTS: ${CODYSSEY_ALLOWED_HOSTS:-localhost,127.0.0.1,learning-api,web}
+      CODYSSEY_CORS_ORIGINS: ${CORS_ORIGIN:-http://localhost:8080,http://127.0.0.1:8080}
+    volumes:
+      - learning_data:/data
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8006/health')"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+
+  web:
+    build: ./apps/web
+    restart: unless-stopped
+    ports:
+      - "${WEB_PORT:-8080}:80"
+    depends_on:
+      labs-api:
+        condition: service_healthy
+      learning-api:
+        condition: service_healthy
 
 volumes:
   mongo_data:
+  learning_data:

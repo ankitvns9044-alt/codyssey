@@ -8,6 +8,7 @@ from time import monotonic
 from uuid import UUID, uuid4
 
 from fastapi import FastAPI, HTTPException, Request
+from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field, ValidationError
 from starlette.concurrency import run_in_threadpool
 from starlette.middleware.trustedhost import TrustedHostMiddleware
@@ -17,7 +18,30 @@ from .curriculum import ANSWERS, COACHING, EXERCISE, TOPIC
 from .evaluator import LessonError, evaluate, off_by_one_pattern, parse
 
 app = FastAPI(title="CODYSSEY Learning", docs_url=None, redoc_url=None, openapi_url=None)
-app.add_middleware(TrustedHostMiddleware, allowed_hosts=["localhost", "127.0.0.1", "testserver"])
+allowed_hosts = [
+    h.strip()
+    for h in os.getenv("CODYSSEY_ALLOWED_HOSTS", "localhost,127.0.0.1,testserver,learning-api").split(",")
+    if h.strip()
+]
+app.add_middleware(TrustedHostMiddleware, allowed_hosts=allowed_hosts)
+cors_origins = [
+    o.strip()
+    for o in os.getenv("CODYSSEY_CORS_ORIGINS", "").split(",")
+    if o.strip()
+]
+if cors_origins:
+    app.add_middleware(
+        CORSMiddleware,
+        allow_origins=cors_origins,
+        allow_credentials=True,
+        allow_methods=["*"],
+        allow_headers=["*"],
+    )
+
+
+@app.get("/health")
+def health():
+    return {"status": "ok"}
 HIDDEN = ((), (37,), (-8, 0, -8, 12, 37), (2, -1))
 rate_lock = Lock()
 requests = deque()

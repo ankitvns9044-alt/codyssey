@@ -38,8 +38,11 @@ function learner() {
   return session
 }
 
+const LEARNING_API_BASE =
+  (import.meta as unknown as { env?: Record<string, string | undefined> }).env?.VITE_LEARNING_API_BASE_URL || '/api/learning'
+
 export async function learningRequest<T>(path: string, body?: object, signal?: AbortSignal): Promise<T> {
-  const response = await fetch(`/api/learning/${path}`, {
+  const response = await fetch(`${LEARNING_API_BASE}/${path}`, {
     method: body ? 'POST' : 'GET',
     headers: { 'Content-Type': 'application/json', 'X-Codyssey-Learner': learner() },
     ...(body ? { body: JSON.stringify(body) } : {}),
