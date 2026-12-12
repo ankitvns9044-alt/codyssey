@@ -38,8 +38,10 @@ function learner() {
   return session
 }
 
+const env = (import.meta as unknown as { env?: Record<string, string | undefined> }).env
 const LEARNING_API_BASE =
-  (import.meta as unknown as { env?: Record<string, string | undefined> }).env?.VITE_LEARNING_API_BASE_URL || '/api/learning'
+  env?.VITE_LEARNING_API_BASE_URL ||
+  (env?.VITE_API_BASE_URL ? `${env.VITE_API_BASE_URL.replace(/\/api\/v1\/?$/, '')}/api/learning` : '/api/learning')
 
 export async function learningRequest<T>(path: string, body?: object, signal?: AbortSignal): Promise<T> {
   const response = await fetch(`${LEARNING_API_BASE}/${path}`, {
