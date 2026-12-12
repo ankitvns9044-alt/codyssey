@@ -17,4 +17,4 @@ ENV CODYSSEY_LEARNING_DB=/data/learning.sqlite3
 
 EXPOSE 8006
 
-CMD ["uvicorn", "learning.main:app", "--host", "0.0.0.0", "--port", "8006"]
+CMD ["sh", "-c", "uvicorn learning.main:app --host 0.0.0.0 --port ${PORT:-8006}"]

@@ -1,0 +1,57 @@
+services:
+  - type: web
+    name: codyssey-sandbox
+    runtime: docker
+    dockerfilePath: ./services/sandbox/Dockerfile
+    dockerContext: ./services/sandbox
+    plan: free
+    healthCheckPath: /health
+    envVars:
+      - key: PYTHONDONTWRITEBYTECODE
+        value: "1"
+
+  - type: web
+    name: codyssey-labs-api
+    runtime: docker
+    dockerfilePath: ./services/labs-api/Dockerfile
+    dockerContext: ./services/labs-api
+    plan: free
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: USE_IN_MEMORY_DB
+        value: "true"
+      - key: MONGODB_URI
+        sync: false
+      - key: MONGODB_DB_NAME
+        value: codyssey_labs
+      - key: JWT_SECRET_KEY
+        generateValue: true
+      - key: SANDBOX_URL
+        sync: false
+      - key: GROQ_API_KEY
+        sync: false
+      - key: GROQ_MODEL
+        sync: false
+      - key: SARVAM_API_KEY
+        sync: false
+      - key: ONLINECOMPILER_API_KEY
+        sync: false
+      - key: CORS_ORIGIN
+        sync: false
+
+  - type: web
+    name: codyssey-learning-api
+    runtime: docker
+    dockerfilePath: ./services/api/Dockerfile
+    dockerContext: ./services/api
+    plan: free
+    healthCheckPath: /health
+    envVars:
+      - key: CODYSSEY_LEARNING_DB
+        value: /tmp/learning.sqlite3
+      - key: CODYSSEY_ALLOWED_HOSTS
+        value: "*"
+      - key: CODYSSEY_CORS_ORIGINS
+        sync: false
