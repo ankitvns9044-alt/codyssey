@@ -4,7 +4,7 @@ import tailwindcss from '@tailwindcss/vite'
 import { defineConfig } from 'vitest/config'
 
 const proxy = {
-  '/api/classroom': { target: 'http://127.0.0.1:8000', changeOrigin: true },
+  '/api/classroom': { target: 'http://127.0.0.1:4000', changeOrigin: true },
   '/api/learning': { target: 'http://127.0.0.1:8006', changeOrigin: true },
   '/api/v1': { target: 'http://127.0.0.1:4000', changeOrigin: true },
 }

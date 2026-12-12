@@ -1,4 +1,4 @@
-﻿from pydantic_settings import BaseSettings
+from pydantic_settings import BaseSettings
 from typing import List
 
 
@@ -37,8 +37,9 @@ class Settings(BaseSettings):
     LAB_DB_NAME: str = "codyssey_lab_practice"
 
     # CORS
-    CORS_ORIGIN: str = "http://localhost:3000"
+    CORS_ORIGIN: str = "https://codyssey-seven.vercel.app"
     CORS_ORIGINS: List[str] = [
+        "https://codyssey-seven.vercel.app",
         "http://localhost:5173",
         "http://127.0.0.1:5173",
         "http://localhost:3000",

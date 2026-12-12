@@ -10,7 +10,10 @@ import type {
   VideoSearchResponse,
 } from "../types/classroom";
 
-const BASE = "/api/classroom";
+const env = (import.meta as unknown as { env?: Record<string, string | undefined> }).env
+const BASE =
+  env?.VITE_CLASSROOM_API_BASE_URL ||
+  (env?.VITE_API_BASE_URL ? `${env.VITE_API_BASE_URL.replace(/\/api\/v1\/?$/, "")}/api/classroom` : "/api/classroom")
 
 async function apiFetch<T>(path: string, init?: RequestInit): Promise<T> {
   const res = await fetch(`${BASE}${path}`, init);
